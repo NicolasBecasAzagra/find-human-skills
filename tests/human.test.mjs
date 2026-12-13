@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, test } from 'node:test';
+import { run, slug } from '../skills/find-human-skills/scripts/human.mjs';
+import { renderDashboard } from '../skills/find-human-skills/scripts/lib/render.mjs';
+import { levelFor, sessionXp, streakWeeks, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
+
+const TODAY = '2026-03-18'; // a Wednesday
+const PROFILE = { ageBand: '18-plus', city: 'Valencia', hoursPerWeek: 5, budgetPerMonth: 40, currency: 'EUR', goals: ['meet people'] };
+const WALK = { title: 'Evening walk', area: 'nature', kind: 'activity', why: 'outside', firstStep: 'shoes on' };
+const POTTERY = {
+  title: 'Cerámica & torno',
+  area: 'craft',
+  kind: 'place',
+  why: 'hands',
+  firstStep: 'email them',
+  venue: 'Example Studio',
+  sourceUrl: 'https://example.org/pottery',
+  checkedAt: TODAY,
+  cost: { amount: 30, period: 'month' },
+};
+
+let home;
+beforeEach(() => {
+  home = mkdtempSync(join(tmpdir(), 'fhs-'));
+});
+afterEach(() => rmSync(home, { recursive: true, force: true }));
+
+const cli = (command, body, today = TODAY) =>
+  run([command].flat(), {
+    env: { FIND_HUMAN_SKILLS_HOME: home },
+    input: () => (body === undefined ? '' : JSON.stringify(body)),
+    today,
+    open: () => assert.fail('tests must not open a browser'),
+  });
+const parsed = (...args) => JSON.parse(cli(...args));
+
+const setup = () => {
+  cli('profile', PROFILE);
+  cli('add', [WALK, POTTERY]);
+};
+
+test('status on a fresh install reports no profile', () => {
+  assert.equal(parsed('status').hasProfile, false);
+});
+
+test('profile requires the essentials and rejects unknown fields', () => {
+  assert.throws(() => cli('profile', { ...PROFILE, goals: [] }), /goals/);
+  assert.throws(() => cli('profile', { ...PROFILE, city: undefined }), /city is required/);
+  assert.throws(() => cli('profile', { ...PROFILE, address: '1 Main St' }), /unknown field/);
+});
+
+test('a place without a checked source is rejected', () => {
+  cli('profile', PROFILE);
+  assert.throws(() => cli('add', { ...POTTERY, sourceUrl: undefined }), /sourceUrl/);
+  assert.throws(() => cli('add', { ...POTTERY, checkedAt: undefined }), /checkedAt/);
+  assert.throws(() => cli('add', { ...POTTERY, checkedAt: '2026-01-01' }), /older than/);
+  assert.throws(() => cli('add', { ...POTTERY, checkedAt: '2026-04-01' }), /future/);
+  assert.throws(() => cli('add', { ...POTTERY, sourceUrl: 'javascript:alert(1)' }), /http/);
+});
+
+test('an activity cannot name a venue', () => {
+  cli('profile', PROFILE);
+  assert.throws(() => cli('add', { ...WALK, venue: 'Made Up Gym' }), /not allowed/);
+});
+
+test('one invalid item means nothing is added', () => {
+  cli('profile', PROFILE);
+  assert.throws(() => cli('add', [WALK, { ...WALK, area: 'nope' }]), /area/);
+  assert.equal(parsed('status').skills.length, 0);
+});
+
+test('titles cannot carry the city or the venue onto the share card', () => {
+  cli('profile', PROFILE);
+  assert.throws(() => cli('add', { ...WALK, title: 'Walk around València' }), /must not contain/);
+  assert.throws(() => cli('add', { ...POTTERY, title: 'Pottery at Example Studio' }), /must not contain/);
+  cli('profile', { ...PROFILE, city: 'Valencia, Spain' });
+  assert.throws(() => cli('add', { ...WALK, title: 'Valencia pottery' }), /must not contain/);
+});
+
+test('logging activates a skill and earns XP', () => {
+  setup();
+  const result = parsed('log', { skillId: 'ceramica-torno', minutes: 90, mood: 5 });
+  assert.equal(result.totals.xp, 19);
+  const skill = parsed('status').skills.find((entry) => entry.id === 'ceramica-torno');
+  assert.equal(skill.status, 'active');
+  assert.equal(skill.cost, '30 EUR / month');
+});
+
+test('log rejects unknown skills and future dates', () => {
+  setup();
+  assert.throws(() => cli('log', { skillId: 'nope' }), /Known ids/);
+  assert.throws(() => cli('log', { skillId: 'evening-walk', date: '2026-03-19' }), /future/);
+  assert.throws(() => cli('log', { skillId: 'evening-walk', date: '2026-02-30' }), /real date/);
+});
+
+test('set-status stores the reason and review flags signals', () => {
+  setup();
+  cli('set-status', { skillId: 'ceramica-torno', status: 'dropped', reason: 'too messy' });
+  const later = parsed('review', undefined, '2026-03-30').skills;
+  assert.deepEqual(later.map((entry) => [entry.id, entry.signal]), [['evening-walk', 'never-started']]);
+});
+
+test('review compares two weeks of sessions with the weekly target', () => {
+  cli('profile', PROFILE);
+  cli('add', [1, 2, 3].map((n) => ({ ...WALK, title: `Walk ${n}`, weeklyTarget: n === 2 ? 2 : 1, status: 'active' })), '2026-02-01');
+  const logTimes = (skillId, times) => {
+    for (let i = 0; i < times; i += 1) cli('log', { skillId });
+  };
+  logTimes('walk-1', 2);
+  logTimes('walk-2', 2);
+  logTimes('walk-3', 4);
+  assert.deepEqual(parsed('review').skills.map((entry) => entry.signal), ['on-track', 'below-target', 'ready-for-more']);
+});
+
+test('a stale lock is recovered and no lock is left behind', () => {
+  const lock = join(home, '.lock');
+  writeFileSync(lock, '1');
+  utimesSync(lock, new Date(0), new Date(0));
+  cli('profile', PROFILE);
+  assert.ok(!existsSync(lock));
+});
+
+test('dashboard embeds data without letting it break out of the script tag', () => {
+  cli('profile', PROFILE);
+  cli('add', { ...WALK, title: '</script><img src=x onerror=alert(1)> $& walk' });
+  const output = cli(['dashboard', '--no-open']);
+  const html = readFileSync(join(home, 'dashboard.html'), 'utf8');
+  assert.match(output, /^Dashboard: file:/);
+  assert.ok(!html.includes('</script><img'));
+  assert.ok(!html.includes('__FHS_DATA__'));
+  const embedded = html.match(/<script type="application\/json" id="fhs-data">([\s\S]*?)<\/script>/)[1];
+  assert.match(JSON.parse(embedded).skills[0].title, /\$& walk/);
+});
+
+test('template without a placeholder fails loudly', () => {
+  assert.throws(() => renderDashboard({}, '<html></html>'), /placeholder/);
+});
+
+test('card leaks no location, venue or note', () => {
+  setup();
+  cli('log', { skillId: 'ceramica-torno', note: 'secret note' });
+  const output = cli('card');
+  assert.match(output, /ceramica-torno/);
+  for (const secret of ['Valencia', 'Example Studio', 'secret note', 'example.org']) {
+    assert.ok(!output.includes(secret), secret);
+  }
+});
+
+test('data is private, backed up, and forget deletes only its own files', () => {
+  setup();
+  const file = join(home, 'data.json');
+  if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600);
+  assert.ok(existsSync(`${file}.bak`));
+  writeFileSync(join(home, 'keep.txt'), 'mine');
+  assert.throws(() => cli('forget'), /--yes/);
+  cli(['forget', '--yes']);
+  assert.ok(!existsSync(file));
+  assert.ok(!existsSync(`${file}.bak`));
+  assert.ok(existsSync(join(home, 'keep.txt')));
+});
+
+test('a corrupted data file is reported, not overwritten', () => {
+  writeFileSync(join(home, 'data.json'), '{oops');
+  assert.throws(() => cli('profile', PROFILE), /not valid JSON/);
+  assert.equal(readFileSync(join(home, 'data.json'), 'utf8'), '{oops');
+});
+
+test('progress math', () => {
+  assert.equal(weekStart('2026-03-22'), '2026-03-16');
+  assert.equal(sessionXp({ minutes: 600 }), 22);
+  assert.deepEqual(levelFor(50), { level: 2, xpIntoLevel: 0, xpForNextLevel: 150 });
+  const logs = ['2026-03-10', '2026-03-03'].map((date) => ({ date }));
+  assert.equal(streakWeeks(logs, TODAY), 2);
+  assert.equal(streakWeeks(logs, '2026-03-25'), 0);
+});
+
+test('slugs are unique and never empty', () => {
+  assert.equal(slug('Yoga!', new Set(['yoga'])), 'yoga-2');
+  assert.equal(slug('🎨', new Set()), 'skill');
+});
+
+test('SKILL.md follows the Agent Skills naming and size limits', () => {
+  const text = readFileSync(new URL('../skills/find-human-skills/SKILL.md', import.meta.url), 'utf8');
+  const [, frontmatter] = text.match(/^---\n([\s\S]*?)\n---\n/);
+  assert.match(frontmatter, /^name: find-human-skills$/m);
+  assert.ok(frontmatter.match(/^description: (.*)$/m)[1].length <= 1024);
+  assert.ok(text.split('\n').length < 500);
+});
