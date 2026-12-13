@@ -99,7 +99,10 @@ function dispatch(command, flags, dir, { input, today, open }) {
 
     case 'profile': {
       const data = load(dir);
-      data.profile = validate.profile(readJson(input));
+      const update = validate.object(readJson(input), 'profile');
+      // Merge, so changing one answer never wipes the others. Send null to clear a field.
+      const ratings = update.ratings && { ...data.profile?.ratings, ...update.ratings };
+      data.profile = validate.profile({ ...data.profile, ...update, ...(ratings && { ratings }) });
       save(dir, data);
       return json({ saved: data.profile });
     }
@@ -128,7 +131,10 @@ function dispatch(command, flags, dir, { input, today, open }) {
       const before = summarize(data, today).achievements;
       data.logs.push(entry);
       // Doing it once is what turns a suggestion into a real habit.
-      if (skill.status === 'suggested' || skill.status === 'paused') skill.status = 'active';
+      if (skill.status !== 'active') {
+        skill.status = 'active';
+        delete skill.statusReason;
+      }
       save(dir, data);
       const { totals, achievements } = summarize(data, today);
       const next = closest(achievements);

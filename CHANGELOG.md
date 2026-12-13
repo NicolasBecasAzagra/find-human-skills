@@ -2,6 +2,8 @@
 
 ## 0.1.0 (2026-12-13)
 
+- The installable plugin lives in `plugin/`; the skill no longer pre-approves commands.
+
 - Online courses and communities alongside local options.
 - Nine-round tap-to-select interview that builds a detailed human profile.
 - Verified recommendations, 30-day plan and check-in review.

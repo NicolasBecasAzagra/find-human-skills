@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "find-human-skills",
-      "source": "./",
+      "source": "./plugin",
       "description": "find-skills, but for you."
     }
   ]

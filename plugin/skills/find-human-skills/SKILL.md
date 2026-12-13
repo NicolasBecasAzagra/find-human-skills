@@ -4,7 +4,6 @@ description: Helps a person (not the agent) find and grow real-life skills. Inte
 argument-hint: "[quick | log | review | dashboard | card | forget]"
 license: MIT
 compatibility: Requires Node.js 18 or newer. Web search is needed to recommend specific places.
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" status) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" profile *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" add *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" log *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" set-status *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" review) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" icons) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" dashboard *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" dashboard) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" card)
 ---
 
 # find-human-skills
@@ -108,6 +107,8 @@ Run `review` and act on each signal:
 | `not-enjoying` | Offer to drop it. Dropping is data, not failure |
 | `ready-for-more` | Suggest the next level: a course, a team, an event, teaching someone |
 | `paused` | Ask whether to resume or drop |
+| `new` | Leave it. Remind them of the first step only if they ask |
+| `on-track` | Say so in one line and change nothing |
 
 Save changes with `set-status` (include `reason`, and use it to avoid repeating the mistake).
 

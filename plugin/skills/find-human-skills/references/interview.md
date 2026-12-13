@@ -984,7 +984,7 @@ If they pick "Some physical limit" without describing it, ask one short typed fo
 
 ## Saving
 
-Save as soon as rounds 1 to 3 are done, then again at the end, so nothing is lost. `profile` replaces the whole profile: send every field you want to keep.
+Save as soon as rounds 1 to 3 are done, then again at the end, so nothing is lost. `profile` merges what you send into the saved profile, so an update only needs the fields that changed (send `null` to clear one).
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" profile <<'FHS_JSON'

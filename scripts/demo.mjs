@@ -2,8 +2,8 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { run } from '../skills/find-human-skills/scripts/human.mjs';
-import { addDays } from '../skills/find-human-skills/scripts/lib/stats.mjs';
+import { run } from '../plugin/skills/find-human-skills/scripts/human.mjs';
+import { addDays } from '../plugin/skills/find-human-skills/scripts/lib/stats.mjs';
 
 const env = { FIND_HUMAN_SKILLS_HOME: mkdtempSync(join(tmpdir(), 'fhs-demo-')) };
 const now = new Date().toISOString().slice(0, 10);

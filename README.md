@@ -53,7 +53,7 @@ claude plugin marketplace add NicolasBecasAzagra/find-human-skills
 claude plugin install find-human-skills@find-human-skills
 ```
 
-You need Node 18+ and an agent with web search. Without web search it still works, but it suggests activity types and never names a place.
+You need Node 18+ and an agent with web search. Without web search it still works, but it suggests activity types and never names a place. Your agent asks permission before it runs the bundled script.
 
 ## Use
 
@@ -97,4 +97,4 @@ No dependencies. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [MIT](LICENSE). An affectionate parody: not affiliated with or endorsed by Vercel, Anthropic or the authors of `find-skills`.
 
-The dashboard uses [Dela Gothic One](https://github.com/syakuzen/DelaGothic) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License ([licences](skills/find-human-skills/assets/fonts)). Icons come from [Phosphor](https://github.com/phosphor-icons/core) under the [MIT licence](skills/find-human-skills/assets/ICONS-LICENSE.txt); the pottery vase is our own.
+The dashboard uses [Dela Gothic One](https://github.com/syakuzen/DelaGothic) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License ([licences](plugin/skills/find-human-skills/assets/fonts)). Icons come from [Phosphor](https://github.com/phosphor-icons/core) under the [MIT licence](plugin/skills/find-human-skills/assets/ICONS-LICENSE.txt); the pottery vase is our own.

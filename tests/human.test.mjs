@@ -3,11 +3,11 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, wr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
-import { rankName, threshold } from '../skills/find-human-skills/scripts/lib/achievements.mjs';
-import { run, slug } from '../skills/find-human-skills/scripts/human.mjs';
-import { AREA_ICONS, ICONS, UI_ICONS, iconName } from '../skills/find-human-skills/scripts/lib/icons.mjs';
-import { renderDashboard } from '../skills/find-human-skills/scripts/lib/render.mjs';
-import { bestStreak, levelFor, sessionXp, streakWeeks, summarize, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
+import { rankName, threshold } from '../plugin/skills/find-human-skills/scripts/lib/achievements.mjs';
+import { run, slug } from '../plugin/skills/find-human-skills/scripts/human.mjs';
+import { AREA_ICONS, ICONS, UI_ICONS, iconName } from '../plugin/skills/find-human-skills/scripts/lib/icons.mjs';
+import { renderDashboard } from '../plugin/skills/find-human-skills/scripts/lib/render.mjs';
+import { bestStreak, levelFor, sessionXp, streakWeeks, summarize, weekStart } from '../plugin/skills/find-human-skills/scripts/lib/stats.mjs';
 
 const TODAY = '2026-03-18'; // a Wednesday
 const PROFILE = { ageBand: '18-plus', city: 'Valencia', hoursPerWeek: 5, budgetPerMonth: 40, currency: 'EUR', goals: ['meet people'] };
@@ -55,7 +55,7 @@ test('profile requires the essentials and rejects unknown fields', () => {
 });
 
 test('every interview round fits the selection tool limits and the profile schema', () => {
-  const doc = readFileSync(new URL('../skills/find-human-skills/references/interview.md', import.meta.url), 'utf8');
+  const doc = readFileSync(new URL('../plugin/skills/find-human-skills/references/interview.md', import.meta.url), 'utf8');
   const rounds = [...doc.matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => JSON.parse(match[1]).questions);
   assert.equal(rounds.length, 9);
   for (const questions of rounds) {
@@ -67,7 +67,7 @@ test('every interview round fits the selection tool limits and the profile schem
     }
   }
   const fields = [...doc.matchAll(/^Saves: (.*)$/gm)].flatMap((match) => [...match[1].matchAll(/`(\w+)`/g)].map((m) => m[1]));
-  const source = readFileSync(new URL('../skills/find-human-skills/scripts/lib/validate.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../plugin/skills/find-human-skills/scripts/lib/validate.mjs', import.meta.url), 'utf8');
   for (const field of fields) assert.ok(source.includes(`'${field}'`), field);
 });
 
@@ -75,6 +75,30 @@ test('profile keeps the detailed answers', () => {
   const detail = { blockers: ['Going alone'], structure: 'Fixed weekly class', dream: 'sail', learningMode: 'Online', onlineStyle: ['Self-paced courses'] };
   assert.deepEqual(parsed('profile', { ...PROFILE, ...detail }).saved.blockers, ['Going alone']);
   assert.equal(parsed('status').profile.dream, 'sail');
+});
+
+test('updating one answer keeps the rest of the profile', () => {
+  cli('profile', { ...PROFILE, dream: 'sail', ratings: { body: 2 } });
+  const { saved } = parsed('profile', { hoursPerWeek: 8, ratings: { mind: 4 } });
+  assert.equal(saved.hoursPerWeek, 8);
+  assert.equal(saved.dream, 'sail');
+  assert.deepEqual(saved.ratings, { body: 2, mind: 4 });
+  assert.equal(parsed('profile', { dream: null }).saved.dream, undefined);
+});
+
+test('doing a dropped skill again makes it active', () => {
+  setup();
+  cli('set-status', { skillId: 'evening-walk', status: 'dropped', reason: 'rain' });
+  cli('log', { skillId: 'evening-walk' });
+  const skill = parsed('status').skills.find((entry) => entry.id === 'evening-walk');
+  assert.equal(skill.status, 'active');
+  assert.equal(skill.statusReason, undefined);
+});
+
+test('generic words in a city name do not block titles', () => {
+  cli('profile', { ...PROFILE, city: 'Gran Canaria' });
+  assert.equal(parsed('add', { ...WALK, title: 'Gran Turismo evening' }).added.length, 1);
+  assert.throws(() => cli('add', { ...WALK, title: 'Canaria walk' }), /must not contain/);
 });
 
 test('a place without a checked source is rejected', () => {
@@ -234,7 +258,7 @@ test('every skill resolves to an icon', () => {
 });
 
 test('every keyword rule points at a real icon', () => {
-  const source = readFileSync(new URL('../skills/find-human-skills/scripts/lib/icons.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../plugin/skills/find-human-skills/scripts/lib/icons.mjs', import.meta.url), 'utf8');
   const rules = [...source.matchAll(/^  \['([a-z0-9-]+)', '/gm)].map((match) => match[1]);
   assert.ok(rules.length > 80);
   for (const name of rules) assert.ok(ICONS[name], name);
@@ -265,13 +289,22 @@ test('an earned streak is kept after a break', () => {
   assert.equal(bestStreak(logs), 3);
 });
 
+test('the plugin folder stays submittable', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  assert.equal(JSON.parse(read('.claude-plugin/marketplace.json')).plugins[0].source, './plugin');
+  const manifest = JSON.parse(read('plugin/.claude-plugin/plugin.json'));
+  assert.equal(manifest.version, JSON.parse(read('package.json')).version);
+  assert.ok(existsSync(new URL('../plugin/README.md', import.meta.url)));
+  assert.doesNotMatch(read('plugin/skills/find-human-skills/SKILL.md'), /^allowed-tools:/m);
+});
+
 test('slugs are unique and never empty', () => {
   assert.equal(slug('Yoga!', new Set(['yoga'])), 'yoga-2');
   assert.equal(slug('🎨', new Set()), 'skill');
 });
 
 test('SKILL.md follows the Agent Skills naming and size limits', () => {
-  const text = readFileSync(new URL('../skills/find-human-skills/SKILL.md', import.meta.url), 'utf8');
+  const text = readFileSync(new URL('../plugin/skills/find-human-skills/SKILL.md', import.meta.url), 'utf8');
   const [, frontmatter] = text.match(/^---\n([\s\S]*?)\n---\n/);
   assert.match(frontmatter, /^name: find-human-skills$/m);
   assert.ok(frontmatter.match(/^description: (.*)$/m)[1].length <= 1024);

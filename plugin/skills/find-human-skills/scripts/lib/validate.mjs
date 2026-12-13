@@ -27,7 +27,7 @@ const fail = (message) => {
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-function object(value, name) {
+export function object(value, name) {
   if (!isObject(value)) fail(`${name} must be a JSON object`);
   return value;
 }
@@ -257,15 +257,17 @@ const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 86_400_0
 const fold = (value) =>
   ` ${value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 
+const GENERIC_PLACE_WORDS = new Set(['city', 'ciudad', 'gran', 'grand', 'north', 'south', 'east', 'west', 'port', 'puerto', 'santa', 'saint', 'villa']);
+
 function keepLocationOutOfTitle(title, places) {
   const haystack = fold(title);
   // "Valencia, Spain" must also block "Valencia", so check each word of the city as well.
   const terms = places.flatMap(({ name, words }) => {
     if (!name || name === 'online') return [];
-    return words ? [name, ...fold(name).split(' ').filter((word) => word.length >= 4)] : [name];
+    return words ? [name, ...fold(name).split(' ').filter((word) => word.length >= 4 && !GENERIC_PLACE_WORDS.has(word))] : [name];
   });
   const leaked = terms.find((term) => fold(term).trim() && haystack.includes(fold(term)));
-  if (leaked) fail(`title must not contain "${leaked}"; keep places in "venue" so the share card stays private`);
+  if (leaked) fail(`title must not contain "${leaked}" because titles appear on the share card; name the activity without that word`);
 }
 
 export function skill(input, { today, places = [] }) {
