@@ -50,7 +50,7 @@ Run `status` first, then:
 | Situation | Do |
 |---|---|
 | No profile | Interview, then recommend |
-| "I did X", `log` | Log it, celebrate briefly, show XP and streak |
+| "I did X", `log` | Log it. Announce every entry in `unlocked` (title and rank), show XP and streak, and name `almostThere` with what is left |
 | "What should I do", new goal | Recommend (update the profile first if something changed) |
 | `review`, "check in", bored of something | Review |
 | `dashboard` | `dashboard` |

@@ -3,10 +3,11 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, wr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
+import { rankName, threshold } from '../skills/find-human-skills/scripts/lib/achievements.mjs';
 import { run, slug } from '../skills/find-human-skills/scripts/human.mjs';
 import { AREA_ICONS, ICONS, UI_ICONS, iconName } from '../skills/find-human-skills/scripts/lib/icons.mjs';
 import { renderDashboard } from '../skills/find-human-skills/scripts/lib/render.mjs';
-import { levelFor, sessionXp, streakWeeks, summarize, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
+import { bestStreak, levelFor, sessionXp, streakWeeks, summarize, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
 
 const TODAY = '2026-03-18'; // a Wednesday
 const PROFILE = { ageBand: '18-plus', city: 'Valencia', hoursPerWeek: 5, budgetPerMonth: 40, currency: 'EUR', goals: ['meet people'] };
@@ -241,6 +242,22 @@ test('custom icons accept path data and nothing else', () => {
   assert.throws(() => cli('add', { ...WALK, iconPath: '<script>alert(1)</script>' }), /path data/);
   assert.throws(() => cli('add', { ...WALK, iconPath: 'M0 0"/><img src=x>' }), /path data/);
   assert.throws(() => cli('add', { ...WALK, icon: 'unicorn' }), /icon must be one of/);
+});
+
+test('achievements never run out and are announced when earned', () => {
+  const track = { steps: [1, 5], then: 10 };
+  assert.deepEqual([0, 1, 2, 9].map((index) => threshold(track, index)), [1, 5, 15, 85]);
+  assert.equal(rankName(8), 'Diamond +3');
+  setup();
+  const first = parsed('log', { skillId: 'evening-walk', note: 'hi' });
+  assert.ok(first.unlocked.some((entry) => entry.title === 'Showing up' && entry.rank === 'Bronze'));
+  assert.ok(first.almostThere.next > first.almostThere.value);
+  assert.ok(!parsed('log', { skillId: 'evening-walk' }).unlocked.some((entry) => entry.title === 'Showing up'));
+});
+
+test('an earned streak is kept after a break', () => {
+  const logs = ['2026-01-05', '2026-01-12', '2026-01-19', '2026-03-02'].map((date) => ({ date }));
+  assert.equal(bestStreak(logs), 3);
 });
 
 test('slugs are unique and never empty', () => {

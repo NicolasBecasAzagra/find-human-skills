@@ -1,6 +1,7 @@
 // Pure functions that derive progress from the raw logs. Nothing computed here is stored.
 
 import { AREA_ICONS, ICONS, UI_ICONS, iconPath } from './icons.mjs';
+import { achievements } from './achievements.mjs';
 import { AREAS } from './validate.mjs';
 
 const DAY = 86_400_000;
@@ -39,6 +40,18 @@ export function streakWeeks(logs, today) {
     cursor = addDays(cursor, -7);
   }
   return streak;
+}
+
+// Longest run ever, so an earned streak badge is never taken away.
+export function bestStreak(logs) {
+  const weeks = [...new Set(logs.map((log) => weekStart(log.date)))].sort();
+  let best = 0;
+  let run = 0;
+  weeks.forEach((week, index) => {
+    run = index && addDays(weeks[index - 1], 7) === week ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+  return best;
 }
 
 const sum = (items, pick) => items.reduce((total, item) => total + pick(item), 0);
@@ -104,6 +117,7 @@ export function summarize(data, today) {
   return {
     today,
     icons: UI_ICONS,
+    achievements: achievements(data, { streak: bestStreak(logs), level: levelFor(xp).level, weekOf: weekStart }),
     nickname: profile?.nickname,
     profile: profile && {
       goals: profile.goals,

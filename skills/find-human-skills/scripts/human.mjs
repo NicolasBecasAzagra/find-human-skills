@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ICONS } from './lib/icons.mjs';
+import { closest, unlocked } from './lib/achievements.mjs';
 import { renderDashboard } from './lib/render.mjs';
 import { card, review, summarize } from './lib/stats.mjs';
 import { dataDir, ensureDir, forget, load, save, withLock, writePrivate } from './lib/store.mjs';
@@ -124,12 +125,19 @@ function dispatch(command, flags, dir, { input, today, open }) {
       const data = load(dir);
       const entry = validate.logEntry(readJson(input), { today });
       const skill = findSkill(data, entry.skillId);
+      const before = summarize(data, today).achievements;
       data.logs.push(entry);
       // Doing it once is what turns a suggestion into a real habit.
       if (skill.status === 'suggested' || skill.status === 'paused') skill.status = 'active';
       save(dir, data);
-      const { totals } = summarize(data, today);
-      return json({ logged: entry, totals });
+      const { totals, achievements } = summarize(data, today);
+      const next = closest(achievements);
+      return json({
+        logged: entry,
+        totals,
+        unlocked: unlocked(before, achievements),
+        almostThere: { title: next.title, value: next.value, next: next.next, unit: next.unit },
+      });
     }
 
     case 'set-status': {

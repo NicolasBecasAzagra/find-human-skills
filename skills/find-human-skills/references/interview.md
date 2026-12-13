@@ -33,6 +33,21 @@ Ask it right after the banner, translated, and before any round. Do not ask for 
    ]
   },
   {
+   "question": "What should we call you? Pick \"Other\" to type a name or nickname",
+   "header": "Name",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "No name needed",
+     "description": "Keep it anonymous"
+    },
+    {
+     "label": "Call me Human",
+     "description": "Very on brand"
+    }
+   ]
+  },
+  {
    "question": "Where are you? Pick \"Other\" to type your city or neighbourhood",
    "header": "Where",
    "multiSelect": false,
@@ -51,8 +66,9 @@ Ask it right after the banner, translated, and before any round. Do not ask for 
 }
 ```
 
+- Save the typed name as `nickname` ("Human" if they picked that, nothing if anonymous).
 - Save the typed text as `city`. "Online only" saves `"online"`. "I'd rather not say" also saves `"online"`: say you will suggest online and do-anywhere activities.
-- If you have no selection tool, ask both as numbered options in one short message.
+- If you have no selection tool, ask these as numbered options in one short message.
 
 ## Under 18
 
