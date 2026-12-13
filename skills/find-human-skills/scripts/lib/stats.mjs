@@ -1,5 +1,6 @@
 // Pure functions that derive progress from the raw logs. Nothing computed here is stored.
 
+import { AREA_ICONS, ICONS, UI_ICONS, iconPath } from './icons.mjs';
 import { AREAS } from './validate.mjs';
 
 const DAY = 86_400_000;
@@ -59,6 +60,7 @@ export function summarize(data, today) {
     const own = logs.filter((log) => log.skillId === skill.id);
     return {
       ...skill,
+      iconPath: iconPath(skill),
       cost: formatCost(skill.cost, profile?.currency),
       sessionsThisWeek: own.filter((log) => log.date >= thisWeek).length,
       sessionsTotal: own.length,
@@ -70,6 +72,7 @@ export function summarize(data, today) {
   const areas = Object.entries(AREAS).map(([id, label]) => ({
     id,
     label,
+    iconPath: ICONS[AREA_ICONS[id]],
     rating: profile?.ratings?.[id] ?? 0,
     xp: sum(skillRows.filter((skill) => skill.area === id), (skill) => skill.xp),
   }));
@@ -91,6 +94,8 @@ export function summarize(data, today) {
     .map((log) => ({
       date: log.date,
       title: byId.get(log.skillId)?.title ?? log.skillId,
+      area: byId.get(log.skillId)?.area,
+      iconPath: iconPath(byId.get(log.skillId) ?? {}),
       minutes: log.minutes,
       mood: log.mood,
       note: log.note,
@@ -98,6 +103,7 @@ export function summarize(data, today) {
 
   return {
     today,
+    icons: UI_ICONS,
     nickname: profile?.nickname,
     profile: profile && {
       goals: profile.goals,

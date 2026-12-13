@@ -4,7 +4,7 @@ description: Helps a person (not the agent) find and grow real-life skills. Inte
 argument-hint: "[quick | log | review | dashboard | card | forget]"
 license: MIT
 compatibility: Requires Node.js 18 or newer. Web search is needed to recommend specific places.
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" status) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" profile *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" add *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" log *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" set-status *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" review) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" dashboard *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" dashboard) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" card)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" status) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" profile *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" add *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" log *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" set-status *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" review) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" icons) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" dashboard *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" dashboard) Bash(node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" card)
 ---
 
 # find-human-skills
@@ -41,7 +41,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" log <<'FHS_JSON'
 FHS_JSON
 ```
 
-Commands: `status`, `profile`, `add`, `log`, `set-status`, `review`, `dashboard`, `card`, `forget --yes`. If the script rejects input, fix the input. Do not edit the data file by hand to get around it.
+Commands: `status`, `icons`, `profile`, `add`, `log`, `set-status`, `review`, `dashboard`, `card`, `forget --yes`. If the script rejects input, fix the input. Do not edit the data file by hand to get around it.
 
 ## Route the request
 

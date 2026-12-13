@@ -1,5 +1,7 @@
 // Input validation. Every write goes through here, so the rules hold even if the agent forgets them.
 
+import { ICONS } from './icons.mjs';
+
 export const AREAS = {
   body: 'Body',
   mind: 'Mind',
@@ -226,7 +228,18 @@ const SKILL_FIELDS = [
   'checkedAt',
   'weeklyTarget',
   'status',
+  'icon',
+  'iconPath',
 ];
+
+// Custom icons are path data only: numbers and drawing commands, so no markup can sneak in.
+function pathData(value) {
+  const path = text(value, 'iconPath', { max: 3000 });
+  if (path && !/^[Mm][MmLlHhVvCcSsQqTtAaZz0-9 .,-]*$/.test(path)) {
+    fail('iconPath must be SVG path data only (the "d" attribute), drawn on a 256x256 grid');
+  }
+  return path;
+}
 
 function cost(input) {
   if (input === undefined || input === null) return undefined;
@@ -270,6 +283,8 @@ export function skill(input, { today, places = [] }) {
     cost: cost(input.cost),
     weeklyTarget: number(input.weeklyTarget, 'weeklyTarget', { min: 1, max: 7, integer: true }) ?? 1,
     status: oneOf(input.status, 'status', STATUSES) ?? 'suggested',
+    icon: oneOf(input.icon, 'icon', Object.keys(ICONS)),
+    iconPath: pathData(input.iconPath),
   };
 
   if (kind === 'activity') {

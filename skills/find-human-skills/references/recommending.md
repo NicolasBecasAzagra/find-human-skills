@@ -107,6 +107,14 @@ Never exceed the user's weekly hours when the three are added up.
 
 ## Saving
 
+### Icons
+
+Every skill gets an icon on the dashboard. Common activities are matched from the title automatically, so usually send nothing.
+
+1. If the automatic match would miss (an unusual activity or a title with no obvious keyword), run `icons` and set `"icon": "<name>"`.
+2. If nothing in the list fits, draw one: `"iconPath"` takes SVG path data (the `d` attribute only) on a 256x256 grid. Draw bold filled shapes, one idea, 16 units of margin, no thin lines.
+3. Otherwise the area icon is used, so it never breaks.
+
 Titles are short and generic ("Wheel pottery", not the studio or the city): they appear on the share card.
 
 ```bash

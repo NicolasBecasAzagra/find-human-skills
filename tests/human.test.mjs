@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { run, slug } from '../skills/find-human-skills/scripts/human.mjs';
+import { AREA_ICONS, ICONS, UI_ICONS, iconName } from '../skills/find-human-skills/scripts/lib/icons.mjs';
 import { renderDashboard } from '../skills/find-human-skills/scripts/lib/render.mjs';
 import { levelFor, sessionXp, streakWeeks, summarize, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
 
@@ -213,6 +214,32 @@ test('the heatmap covers twelve weeks up to today', () => {
   const { days } = summarize(data, TODAY);
   assert.equal(days.length, 80); // 11 full weeks plus Monday to Wednesday
   assert.deepEqual(days.at(-1), { date: TODAY, sessions: 1 });
+});
+
+test('every skill resolves to an icon', () => {
+  assert.equal(iconName({ title: 'Wheel pottery', area: 'craft' }), 'hammer');
+  assert.equal(iconName({ title: 'Senderismo los domingos', area: 'nature' }), 'person-simple-hike');
+  assert.equal(iconName({ title: 'Start something', area: 'art' }), 'palette');
+  assert.equal(iconName({ icon: 'guitar', title: 'Evening walk' }), 'guitar');
+  assert.equal(iconName({ icon: 'nope' }), 'star');
+  for (const name of Object.values(AREA_ICONS)) assert.ok(ICONS[name], name);
+  for (const path of Object.values(UI_ICONS)) assert.ok(path);
+});
+
+test('every keyword rule points at a real icon', () => {
+  const source = readFileSync(new URL('../skills/find-human-skills/scripts/lib/icons.mjs', import.meta.url), 'utf8');
+  const rules = [...source.matchAll(/^  \['([a-z0-9-]+)', '/gm)].map((match) => match[1]);
+  assert.ok(rules.length > 80);
+  for (const name of rules) assert.ok(ICONS[name], name);
+});
+
+test('custom icons accept path data and nothing else', () => {
+  cli('profile', PROFILE);
+  const added = parsed('add', { ...WALK, iconPath: 'M32 32h192v192H32z' }).added[0];
+  assert.equal(added.iconPath, 'M32 32h192v192H32z');
+  assert.throws(() => cli('add', { ...WALK, iconPath: '<script>alert(1)</script>' }), /path data/);
+  assert.throws(() => cli('add', { ...WALK, iconPath: 'M0 0"/><img src=x>' }), /path data/);
+  assert.throws(() => cli('add', { ...WALK, icon: 'unicorn' }), /icon must be one of/);
 });
 
 test('slugs are unique and never empty', () => {

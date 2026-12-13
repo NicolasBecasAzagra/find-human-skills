@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ICONS } from './lib/icons.mjs';
 import { renderDashboard } from './lib/render.mjs';
 import { card, review, summarize } from './lib/stats.mjs';
 import { dataDir, ensureDir, forget, load, save, withLock, writePrivate } from './lib/store.mjs';
@@ -13,6 +14,7 @@ import * as validate from './lib/validate.mjs';
 const USAGE = `Usage: node human.mjs <command>
 
   status                 Profile, skills and totals as JSON
+  icons                  Names of the built-in icons
   profile                Save the interview answers (JSON on stdin)
   add                    Add one skill or an array of skills (JSON on stdin)
   log                    Record a session (JSON on stdin)
@@ -140,6 +142,9 @@ function dispatch(command, flags, dir, { input, today, open }) {
       save(dir, data);
       return json({ updated: skill });
     }
+
+    case 'icons':
+      return Object.keys(ICONS).join(' ');
 
     case 'review':
       return json({ today, skills: review(load(dir), today) });
