@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>find-human-skills: your dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #f1eee2;
+    --sheet: #fbf9f1;
+    --ink: #1c2a23;
+    --muted: #4f5d55;
+    --rule: #cbc4ab;
+    --edge: #7c806f;
+    --green: #1d6842;
+    --on-green: #fbf9f1;
+    --stamp: #a3361a;
+    --dot: rgba(28, 42, 35, .09);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #111713;
+      --sheet: #19211c;
+      --ink: #e7eadc;
+      --muted: #a5b0a1;
+      --rule: #37453c;
+      --edge: #6f8075;
+      --green: #82d3a3;
+      --on-green: #0c1a12;
+      --stamp: #f39470;
+      --dot: rgba(231, 234, 220, .07);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper) radial-gradient(var(--dot) 1px, transparent 1.5px) 0 0 / 22px 22px;
+    color: var(--ink);
+    font: 1.0625rem/1.5 var(--serif);
+    overflow-wrap: anywhere;
+  }
+  .page { max-width: 68rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  .mono { font-family: var(--mono); font-size: .8125rem; letter-spacing: -.01em; }
+  .muted { color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  a { color: var(--green); text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
+
+  button {
+    font: 700 .875rem/1.2 var(--mono);
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    min-height: 2.75rem;
+    padding: .6rem 1rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--rule);
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  @media (hover: hover) { button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--rule); } }
+  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--rule); }
+
+  /* Header */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: 1rem 0; border-bottom: 1.5px solid var(--ink); }
+  .prompt::before { content: "$ "; color: var(--green); font-weight: 700; }
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .share span:empty { margin-right: -.75rem; }
+  .hero { display: grid; gap: 1.5rem 3rem; padding: 2rem 0 1.75rem; border-bottom: 3px double var(--edge); }
+  @media (min-width: 52rem) { .hero { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+  .who { color: var(--muted); font-style: italic; }
+  h1 { font-size: clamp(3.25rem, 11vw, 6rem); line-height: 1; font-weight: 700; letter-spacing: -.035em; margin: .15rem 0 1rem; }
+  .ruler { height: 1.5rem; border: 1.5px solid var(--ink); background: var(--sheet); position: relative; overflow: hidden; }
+  .ruler > span { position: absolute; inset: 0 auto 0 0; background: var(--green); transform-origin: left; animation: grow .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .ruler::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--edge) calc(10% - 1px) 10%); opacity: .6; }
+  .ruler-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-top: .5rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin: 0; }
+  .stats div { display: flex; flex-direction: column-reverse; padding: 0 clamp(.75rem, 3.5vw, 1.5rem); border-left: 1.5px solid var(--rule); }
+  .stats div:first-child { padding-left: 0; border-left: 0; }
+  .stats dt { color: var(--muted); }
+  .stats dd { margin: 0; font-size: 2.75rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stats .streak dd { color: var(--stamp); }
+
+  /* Sections */
+  section { margin-top: 3rem; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; margin-bottom: 1rem; }
+  h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; }
+  .sheet { background: var(--sheet); border: 1.5px solid var(--edge); border-radius: 3px; }
+
+  /* This week: ledger entries with a notebook margin line */
+  .entries > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem 1.25rem; border-top: 1px solid var(--rule); }
+  .entries > li:first-child { border-top: 0; }
+  @media (min-width: 52rem) {
+    .entries > li { grid-template-columns: 10.5rem minmax(0, 1fr) 15rem; gap: 0; padding: 0; }
+    .entries > li > * { padding: 1.5rem 1.25rem; }
+    .entries .tally { border-right: 1.5px solid var(--stamp); }
+  }
+  .tally .count { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .boxes { display: flex; flex-wrap: wrap; gap: .3rem; margin: .5rem 0; }
+  .boxes i { width: 1.15rem; height: 1.15rem; border: 1.5px solid var(--ink); }
+  .boxes i.on { background: var(--green); border-color: var(--green); }
+  .met { display: inline-block; color: var(--stamp); border: 2px solid; border-radius: 3px; padding: 0 .4rem; font-weight: 700; transform: rotate(-3deg); }
+  h3 { font-size: 1.375rem; line-height: 1.25; }
+  .first { margin: .75rem 0; padding: .65rem .85rem; border: 1.5px dashed var(--edge); }
+  .first b { display: block; font: 700 .75rem var(--mono); color: var(--green); }
+  .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .15rem 1rem; margin: .75rem 0 0; }
+  .facts dt { color: var(--muted); padding-top: .2rem; }
+  .facts dd { margin: 0; }
+  .act button { width: 100%; min-height: 4rem; font-size: 1.25rem; background: var(--green); color: var(--on-green); }
+  .act p { margin-top: .75rem; }
+  .act input { width: 100%; margin-top: .5rem; padding: .5rem; font: .8125rem var(--mono); color: var(--ink); background: var(--paper); border: 1.5px solid var(--edge); }
+  .copied { animation: stamp .25s ease-out; }
+
+  /* Empty states */
+  .empty { padding: 1.5rem 1.25rem; border: 1.5px dashed var(--edge); border-radius: 3px; background: var(--sheet); }
+  .say { display: inline-block; margin-top: .6rem; padding: .5rem .75rem; border-left: 4px solid var(--green); background: var(--paper); font: .875rem var(--mono); user-select: all; }
+
+  /* Skill tree */
+  .tree { padding: 1.25rem; }
+  .root { font-weight: 700; }
+  .tree li.area { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1.25rem; padding: .85rem 0 .85rem 1.75rem; }
+  .gauge, .tree li.area > :last-child { grid-column: 1 / -1; }
+  .tree li.area::before { content: ""; position: absolute; left: .3rem; top: 0; bottom: 0; border-left: 1.5px solid var(--edge); }
+  .tree li.area::after { content: ""; position: absolute; left: .3rem; top: 1.6rem; width: .9rem; border-top: 1.5px solid var(--edge); }
+  .tree li.area:last-child::before { bottom: auto; height: 1.6rem; }
+  .area-name { font-size: 1.125rem; font-weight: 700; }
+  .rating, .gauge { display: flex; align-items: center; gap: .5rem; }
+  .pips { display: flex; gap: 3px; }
+  .pips i { width: .75rem; height: .75rem; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .pips i.on { background: var(--ink); }
+  .track { flex: 1; height: .6rem; background: var(--paper); border: 1px solid var(--edge); }
+  .track span { display: block; height: 100%; background: var(--green); }
+  .gauge .mono { min-width: 4.5rem; text-align: right; }
+  .leaves { display: flex; flex-wrap: wrap; align-content: center; gap: .35rem; }
+  .leaf { padding: .1rem .45rem; border: 1px solid var(--edge); border-radius: 2px; max-width: 100%; }
+  .leaf.installed { border-color: var(--green); color: var(--green); font-weight: 700; }
+  .leaf.pending { border-style: dashed; color: var(--muted); }
+  @media (min-width: 52rem) {
+    .tree li.area { grid-template-columns: 7.5rem 10rem 14rem minmax(0, 1fr); }
+    .gauge, .tree li.area > :last-child { grid-column: auto; }
+  }
+
+  /* Backlog */
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem 2rem; }
+  .groups h3 { font-size: 1.125rem; padding-bottom: .35rem; border-bottom: 1.5px solid var(--ink); }
+  .groups li { padding: .65rem 0; border-bottom: 1px solid var(--rule); }
+  .groups .dropped .name { text-decoration: line-through; color: var(--muted); }
+
+  /* Activity */
+  .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  @media (min-width: 52rem) { .activity { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; } }
+  .chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2px, 1vw, .5rem); padding: 1rem 1rem .5rem; }
+  .chart li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 10rem; border-bottom: 1.5px solid var(--ink); }
+  .column i { display: block; width: 100%; background: var(--green); transform-origin: bottom; animation: rise .5s ease-out both; }
+  .tick { height: 1.4rem; margin-top: .25rem; white-space: nowrap; font-size: .6875rem; color: var(--muted); }
+  .chart li:last-child .tick { align-self: flex-end; color: var(--ink); font-weight: 700; }
+  .log li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 .75rem; padding: .6rem 0; border-bottom: 1px solid var(--rule); }
+  .log time { padding-top: .2rem; }
+
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1.5px solid var(--ink); }
+
+  @keyframes grow { from { transform: scaleX(0); } }
+  @keyframes rise { from { transform: scaleY(0); } }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header id="top"></header>
+  <main id="main"></main>
+  <footer class="mono muted">Everything on this page comes from files on your computer. To update it, ask your agent for your dashboard again.</footer>
+</div>
+<noscript>This dashboard needs JavaScript. It runs only on your computer.</noscript>
+
+<script type="application/json" id="fhs-data">__FHS_DATA__</script>
+<script>
+(() => {
+  'use strict';
+
+  let data = {};
+  try {
+    data = JSON.parse(document.getElementById('fhs-data').textContent) || {};
+  } catch {
+    // An unrendered template falls through to the empty states.
+  }
+  const totals = { xp: 0, level: 1, xpIntoLevel: 0, xpForNextLevel: 50, sessions: 0, minutes: 0, streakWeeks: 0, activeSkills: 0, ...data.totals };
+  const areas = data.areas || [];
+  const skills = data.skills || [];
+  const weeks = data.weeks || [];
+  const recent = data.recent || [];
+  const byStatus = (status) => skills.filter((skill) => skill.status === status);
+  const areaLabel = (id) => areas.find((area) => area.id === id)?.label ?? id;
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+  // Children are appended as nodes or text, never parsed as HTML.
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, value);
+    node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false && child !== ''));
+    return node;
+  }
+
+  function day(iso, options = { month: 'short', day: 'numeric' }) {
+    const value = new Date(`${iso}T00:00:00Z`);
+    return Number.isNaN(value.getTime()) ? String(iso ?? '') : value.toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  }
+
+  function section(id, title, aside, ...content) {
+    return el('section', { 'aria-labelledby': id },
+      el('div', { class: 'head' }, el('h2', { id }, title), aside && el('p', { class: 'mono muted' }, aside)),
+      content);
+  }
+
+  const empty = (message, phrase) =>
+    el('div', { class: 'empty' }, el('p', null, message), phrase && el('p', null, el('span', { class: 'say' }, phrase)));
+
+  /* Header */
+
+  function header() {
+    const share = el('button', { type: 'button' }, 'Share card');
+    const shareStatus = el('span', { class: 'mono muted', role: 'status' });
+    share.addEventListener('click', () => downloadCard(shareStatus));
+
+    const fill = el('span');
+    const percent = Math.max(0, Math.min(100, (totals.xpIntoLevel / totals.xpForNextLevel) * 100 || 0));
+    fill.style.width = `${percent}%`;
+
+    const stat = (label, value, extra) =>
+      el('div', extra ? { class: extra } : null, el('dt', { class: 'mono' }, label), el('dd', null, String(value)));
+
+    document.getElementById('top').append(
+      el('div', { class: 'bar' },
+        el('p', { class: 'mono prompt' }, 'find-human-skills --status'),
+        el('div', { class: 'share' }, shareStatus, share)),
+      el('div', { class: 'hero' },
+        el('div', null,
+          el('p', { class: 'who' }, data.nickname ? `${data.nickname}'s installed skills, as of ` : 'Your installed skills, as of ',
+            data.today ? day(data.today, { month: 'long', day: 'numeric', year: 'numeric' }) : 'today'),
+          el('h1', null, `Level ${totals.level}`),
+          el('div', { class: 'ruler', role: 'progressbar', 'aria-label': 'Experience toward the next level', 'aria-valuemin': '0', 'aria-valuemax': String(totals.xpForNextLevel), 'aria-valuenow': String(totals.xpIntoLevel) }, fill),
+          el('p', { class: 'ruler-note mono muted' },
+            el('span', null, `${totals.xp} XP total`),
+            el('span', null, `${totals.xpForNextLevel - totals.xpIntoLevel} XP to level ${totals.level + 1}`))),
+        el('dl', { class: 'stats' },
+          stat('week streak', totals.streakWeeks, 'streak'),
+          stat('active skills', totals.activeSkills),
+          stat(totals.sessions === 1 ? 'session' : 'sessions', totals.sessions))));
+  }
+
+  /* This week */
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = el('textarea', { readonly: '' }, text);
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { /* the manual box below covers it */ }
+      area.remove();
+      return ok;
+    }
+  }
+
+  function didIt(skill) {
+    const message = `I did "${skill.title}" today`;
+    const button = el('button', { type: 'button' }, 'I did it', el('span', { class: 'sr' }, `: ${skill.title}`));
+    const status = el('p', { class: 'mono muted', role: 'status' }, 'Copies a message. Paste it to your agent to save it.');
+    const wrap = el('div', { class: 'act' }, button, status);
+    let manual;
+    let timer;
+    button.addEventListener('click', async () => {
+      const ok = await copy(message);
+      button.focus();
+      clearTimeout(timer);
+      manual?.remove();
+      status.classList.remove('copied');
+      void status.offsetWidth;
+      status.classList.add('copied');
+      if (ok) {
+        button.firstChild.textContent = 'Copied';
+        status.textContent = `Now paste it to your agent: ${message}`;
+        timer = setTimeout(() => { button.firstChild.textContent = 'I did it'; }, 2500);
+      } else {
+        status.textContent = 'Your browser blocked copying. Copy this and paste it to your agent:';
+        manual = el('input', { type: 'text', readonly: '', 'aria-label': 'Message for your agent' });
+        manual.value = message;
+        wrap.append(manual);
+        manual.focus();
+        manual.select();
+      }
+    });
+    return wrap;
+  }
+
+  function sourceLink(skill) {
+    if (!/^https?:/i.test(skill.sourceUrl || '')) return null;
+    let host = skill.sourceUrl;
+    try { host = new URL(skill.sourceUrl).hostname.replace(/^www\./, ''); } catch { /* keep the full string */ }
+    return [
+      el('a', { href: skill.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, host),
+      skill.checkedAt && el('span', { class: 'muted' }, `, checked on ${day(skill.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' })}`),
+    ];
+  }
+
+  function entry(skill) {
+    const target = skill.weeklyTarget || 1;
+    const done = skill.sessionsThisWeek || 0;
+    const boxes = Array.from({ length: target }, (_, i) => el('i', i < done ? { class: 'on' } : null));
+    const link = sourceLink(skill);
+    const facts = [['where', skill.venue], ['when', skill.schedule], ['cost', skill.cost], ['source', link]]
+      .filter(([, value]) => value)
+      .map(([label, value]) => [el('dt', { class: 'mono' }, label), el('dd', null, value)]);
+
+    return el('li', null,
+      el('div', { class: 'tally' },
+        el('p', { class: 'count' }, String(done)),
+        el('p', { class: 'mono muted' }, `this week, target ${target}`),
+        el('div', { class: 'boxes', 'aria-hidden': 'true' }, boxes),
+        done >= target
+          ? el('p', { class: 'met mono' }, 'target met')
+          : el('p', { class: 'mono muted' }, `${target - done} to go`)),
+      el('div', null,
+        el('h3', null, skill.title),
+        el('p', { class: 'mono muted' }, `${areaLabel(skill.area)} / ${plural(skill.sessionsTotal || 0, 'session')} so far`,
+          skill.lastLog && ` / last ${day(skill.lastLog)}`),
+        el('p', { class: 'first' }, el('b', null, 'First step'), skill.firstStep),
+        skill.why && el('p', { class: 'muted' }, skill.why),
+        facts.length > 0 && el('dl', { class: 'facts' }, facts)),
+      didIt(skill));
+  }
+
+  function thisWeek() {
+    const active = byStatus('active');
+    let body;
+    if (active.length) body = el('ul', { class: 'entries sheet' }, active.map(entry));
+    else if (!data.profile) body = empty('No profile yet. Your agent asks a few questions first, then suggests things to try. Say this to it:', 'Help me find a hobby');
+    else if (byStatus('suggested').length) body = empty('Nothing is active yet. Pick one from "Maybe later" below and tell your agent:', `I want to start "${byStatus('suggested')[0].title}"`);
+    else if (!skills.length) body = empty('Your profile is saved and no skills are installed yet. Say this to your agent:', 'Suggest something for me to try this week');
+    else body = empty('Nothing is active right now. Say this to your agent:', 'Suggest something new for me to try');
+    return section('week', 'This week', active.length ? `week of ${day(weeks.at(-1)?.start ?? data.today)}` : null, body);
+  }
+
+  /* Skill tree */
+
+  function tree() {
+    const top = Math.max(0, ...areas.map((area) => area.xp));
+    const marks = { active: ['+', 'installed'], done: ['+', 'installed'], suggested: ['?', 'pending'], paused: ['~', 'pending'] };
+    const rows = areas.map((area) => {
+      const fill = el('span');
+      fill.style.width = `${top ? (area.xp / top) * 100 : 0}%`;
+      const leaves = skills
+        .filter((skill) => skill.area === area.id && marks[skill.status])
+        .map((skill) => {
+          const [mark, kind] = marks[skill.status];
+          return el('li', { class: `leaf mono ${kind}`, title: `${skill.title} (${skill.status})` },
+            el('span', { 'aria-hidden': 'true' }, `${mark} `), skill.id, el('span', { class: 'sr' }, `, ${skill.status}`));
+        });
+      return el('li', { class: 'area' },
+        el('h3', { class: 'area-name' }, area.label),
+        el('div', { class: 'rating' },
+          el('span', { class: 'pips', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => el('i', i < area.rating ? { class: 'on' } : null))),
+          el('span', { class: 'mono muted' }, area.rating ? `self ${area.rating}/5` : 'unrated')),
+        el('div', { class: 'gauge' },
+          el('span', { class: 'track', 'aria-hidden': 'true' }, fill),
+          el('span', { class: 'mono' }, `${area.xp} XP`)),
+        leaves.length ? el('ul', { class: 'leaves' }, leaves) : el('p', { class: 'mono muted' }, 'nothing installed'));
+    });
+    const body = areas.length
+      ? el('div', { class: 'tree sheet' }, el('p', { class: 'root mono' }, `${data.nickname || 'you'}@level-${totals.level}`), el('ul', null, rows))
+      : empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard');
+    return section('tree', 'Human skill tree', areas.length ? 'dots: how you rated yourself. bar: XP earned' : null, body);
+  }
+
+  /* Backlog */
+
+  function backlog() {
+    const groups = [['suggested', 'Maybe later'], ['paused', 'Paused'], ['done', 'Done'], ['dropped', 'Dropped']]
+      .map(([status, label]) => [status, label, byStatus(status)])
+      .filter(([, , list]) => list.length);
+    if (!groups.length) return null;
+    return section('backlog', 'Not this week', 'to change one, tell your agent its name',
+      el('div', { class: 'groups' }, groups.map(([status, label, list]) =>
+        el('div', { class: status },
+          el('h3', null, `${label} (${list.length})`),
+          el('ul', null, list.map((skill) =>
+            el('li', null,
+              el('p', { class: 'name' }, skill.title),
+              el('p', { class: 'mono muted' }, areaLabel(skill.area), skill.cost && ` / ${skill.cost}`, skill.sessionsTotal > 0 && ` / ${plural(skill.sessionsTotal, 'session')}`),
+              status === 'suggested' && skill.firstStep && el('p', { class: 'muted' }, `First step: ${skill.firstStep}`),
+              skill.statusReason && el('p', { class: 'muted' }, `Reason: ${skill.statusReason}`),
+              status === 'suggested' && sourceLink(skill) && el('p', { class: 'mono' }, sourceLink(skill)))))))));
+  }
+
+  /* Activity */
+
+  function activity() {
+    if (!totals.sessions) {
+      const first = byStatus('active')[0] || byStatus('suggested')[0];
+      return section('activity', 'Last 12 weeks', null,
+        empty('No sessions logged yet. After you do something, tell your agent:', first ? `I did "${first.title}" today` : 'I went for a 20 minute walk today'));
+    }
+    const top = Math.max(1, ...weeks.map((week) => week.sessions));
+    const bars = weeks.map((week, i) => {
+      const bar = el('i');
+      bar.style.height = `${(week.sessions / top) * 85}%`;
+      const current = i === weeks.length - 1;
+      return el('li', null,
+        el('span', { class: 'sr' }, `Week of ${day(week.start)}: ${plural(week.sessions, 'session')}, ${plural(week.minutes, 'minute')}`),
+        el('span', { class: 'column', 'aria-hidden': 'true' }, week.sessions > 0 && el('span', { class: 'mono' }, String(week.sessions)), bar),
+        el('span', { class: 'tick mono', 'aria-hidden': 'true' }, current ? 'now' : (weeks.length - 1 - i) % 3 === 0 && day(week.start)));
+    });
+    const log = recent.map((item) =>
+      el('li', null,
+        el('time', { class: 'mono muted', datetime: item.date }, day(item.date)),
+        el('div', null,
+          el('p', null, item.title),
+          (item.minutes || item.mood) && el('p', { class: 'mono muted' },
+            [item.minutes && `${item.minutes} min`, item.mood && `mood ${item.mood}/5`].filter(Boolean).join(' / ')),
+          item.note && el('p', { class: 'muted' }, el('em', null, item.note)))));
+
+    return section('activity', 'Last 12 weeks', `${plural(totals.sessions, 'session')} / ${plural(totals.minutes, 'minute')} all time`,
+      el('div', { class: 'activity' },
+        el('ol', { class: 'chart sheet', 'aria-label': 'Sessions per week' }, bars),
+        el('div', null, el('h3', null, 'Recent log'), el('ul', { class: 'log' }, log))));
+  }
+
+  /* Share card: only level, XP, streak, skill ids and area XP. No places, times, links or notes. */
+
+  function drawCard() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    const serif = '"Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif';
+    const mono = 'ui-monospace, Menlo, Consolas, monospace';
+    const ink = '#1c2a23';
+    const green = '#1d6842';
+    const muted = '#4f5d55';
+
+    const write = (text, x, y, font, color = ink, max = Infinity) => {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      let value = String(text);
+      if (ctx.measureText(value).width > max) {
+        while (value && ctx.measureText(`${value}...`).width > max) value = value.slice(0, -1);
+        value += '...';
+      }
+      ctx.fillText(value, x, y);
+    };
+    const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+
+    rect(0, 0, 1200, 630, '#f1eee2');
+    for (let x = 22; x < 1200; x += 22) for (let y = 22; y < 630; y += 22) rect(x, y, 2, 2, '#d8d4c5');
+    rect(32, 32, 1136, 566, '#fbf9f1');
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 32, 1136, 566);
+    rect(610, 32, 2, 566, '#a3361a');
+
+    write('$ find-human-skills --status', 70, 88, `700 22px ${mono}`, green);
+    write(`Level ${totals.level}`, 66, 196, `700 100px ${serif}`, ink, 510);
+    rect(70, 224, 500, 28, ink);
+    rect(72, 226, 496, 24, '#fbf9f1');
+    rect(72, 226, 496 * Math.min(1, totals.xpIntoLevel / totals.xpForNextLevel || 0), 24, green);
+    write(`${totals.xp} XP  /  ${totals.streakWeeks} week streak`, 70, 292, `24px ${mono}`, ink, 510);
+
+    const installed = skills.filter((skill) => ['active', 'done'].includes(skill.status));
+    const shown = installed.slice(0, installed.length > 6 ? 5 : 6);
+    shown.forEach((skill, i) => write(`+ ${skill.id}`, 70, 352 + i * 34, `22px ${mono}`, ink, 510));
+    if (installed.length > shown.length) write(`and ${installed.length - shown.length} more`, 70, 352 + shown.length * 34, `22px ${mono}`, muted);
+    write(`added ${plural(installed.length, 'skill')}, 0 vulnerabilities`, 70, 568, `700 20px ${mono}`, green, 510);
+
+    write('Human skill tree', 650, 98, `700 38px ${serif}`);
+    const top = Math.max(0, ...areas.map((area) => area.xp));
+    areas.forEach((area, i) => {
+      const y = 164 + i * 56;
+      write(area.label, 650, y, `24px ${serif}`, ink, 160);
+      rect(820, y - 18, 220, 20, '#e4e0d0');
+      if (top) rect(820, y - 18, 220 * (area.xp / top), 20, green);
+      write(`${area.xp} XP`, 1056, y, `18px ${mono}`, muted, 90);
+    });
+    return canvas;
+  }
+
+  function downloadCard(status) {
+    status.textContent = 'Drawing your card...';
+    const fail = () => { status.textContent = 'Could not create the image. Ask your agent for your card instead.'; };
+    try {
+      drawCard().toBlob((blob) => {
+        if (!blob) return fail();
+        const url = URL.createObjectURL(blob);
+        const link = el('a', { href: url, download: 'human-skills-card.png' });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        status.textContent = 'Saved to your downloads.';
+      }, 'image/png');
+    } catch {
+      fail();
+    }
+  }
+
+  header();
+  document.getElementById('main').append(...[thisWeek(), tree(), backlog(), activity()].filter(Boolean));
+})();
+</script>
+</body>
+</html>
