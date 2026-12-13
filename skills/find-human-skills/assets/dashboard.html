@@ -151,17 +151,34 @@
   .xp-fill { display: block; height: 100%; background: var(--sunflower); }
   .xp p { margin-top: 0.5rem; font-size: 0.9375rem; }
 
-  /* Areas: eight flat bars bleeding off the left edge */
+  /* Areas: a radar printed on the cobalt, its eight colour blocks beside it */
   .areas-band { border-top: 4px solid var(--white); }
-  .areas-band .head { margin-bottom: 1rem; }
-  .legend { margin-bottom: 2rem; font-size: 0.9375rem; }
-  .areas { --base: clamp(9.5rem, 24vw, 19rem); --tail: clamp(7rem, 13vw, 12rem); --edge: max(var(--pad), env(safe-area-inset-left), (100% - 84rem) / 2); display: flex; flex-direction: column; gap: 1.75rem; }
-  .plot { display: flex; align-items: center; gap: 0.9rem; }
-  .fill { flex: none; width: calc(var(--edge) + var(--base) + (100% - var(--edge) - var(--base) - var(--tail)) * var(--share)); padding: 0.6rem 1rem 0.6rem var(--edge); background: var(--area); color: var(--ink); }
-  .fill h3 { font-size: clamp(1.15rem, 2.8vw, 2.25rem); }
-  .plot p { font: 400 clamp(1rem, 2vw, 1.75rem) var(--display); white-space: nowrap; }
-  .self { height: 6px; margin-top: 4px; width: calc(var(--edge) + var(--base) + (100% - var(--edge) - var(--base) - var(--tail)) * var(--share)); background: var(--white); }
-  .area > .note { margin-top: 0.5rem; padding-inline: var(--edge); font-size: 0.9375rem; }
+  .tree-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+  @media (min-width: 64rem) { .tree-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem; } }
+  .radar-pane { min-width: 0; }
+  .radar { display: block; width: 100%; max-width: 46rem; height: auto; margin-inline: auto; overflow: visible; }
+  .radar .grid { fill: none; stroke: var(--white); stroke-opacity: 0.45; stroke-width: 1.5; }
+  .radar .dial { fill: none; stroke: var(--area); stroke-width: 14; }
+  .radar .earned { fill: var(--white); stroke: var(--white); stroke-width: 3; stroke-linejoin: round; }
+  .radar .casing { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linejoin: round; }
+  .radar .self { fill: none; stroke: var(--sunflower); stroke-width: 4; stroke-dasharray: 10 7; stroke-linejoin: round; }
+  .radar .dot { fill: var(--area); stroke: var(--ink); stroke-width: 3; }
+  .radar text { fill: var(--white); font: 400 22px var(--display); }
+  .radar text.val { font: 800 18px var(--text); }
+  @media (max-width: 34rem) {
+    .radar-pane { margin-inline: calc(0.75rem - var(--pad)); }
+    .radar text { font-size: 25px; }
+    .radar text.val { font-size: 21px; }
+  }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem; margin-top: 1.25rem; font-size: 0.9375rem; }
+  .legend li { display: flex; align-items: center; gap: 0.6rem; }
+  .key-xp { width: 1.5rem; height: 0.9rem; background: var(--white); }
+  .key-self { width: 2.25rem; border-top: 4px dashed var(--sunflower); }
+  .areas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+  @media (min-width: 30rem) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .area { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; padding: 1rem 1.15rem; background: var(--area); font-size: 0.9375rem; line-height: 1.4; }
+  .area h3 { font-size: 1.35rem; }
+  .area .score { font: 400 1.75rem/1.1 var(--display); }
 
   /* Activity */
   .sun { background: var(--sunflower); }
@@ -257,8 +274,14 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
   @media (forced-colors: active) {
-    .xp-track, .xp-fill, .fill, .self, .heat i, .scale i, .column i { forced-color-adjust: none; }
-    .quest, .xp-track { border: 2px solid CanvasText; }
+    .xp-track, .xp-fill, .heat i, .scale i, .column i { forced-color-adjust: none; }
+    .quest, .area, .xp-track { border: 2px solid CanvasText; }
+    .radar text { fill: CanvasText; }
+    .radar .grid, .radar .self { stroke: CanvasText; }
+    .radar .earned { fill: Highlight; stroke: Highlight; }
+    .radar .casing { stroke: Canvas; }
+    .key-xp { forced-color-adjust: none; background: Highlight; }
+    .key-self { border-color: CanvasText; }
   }
 </style>
 </head>
@@ -302,6 +325,13 @@
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
     for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, value);
+    node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+    return node;
+  }
+
+  function svgEl(tag, attrs, ...children) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, String(value));
     node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
     return node;
   }
@@ -514,35 +544,95 @@
     return el('section', { 'aria-labelledby': 'week', id: 'week-section' }, el('h2', { id: 'week', class: 'sr' }, 'This week'), body);
   }
 
-  /* Eight life areas: bar length is earned XP, the white line under it is the self-rating. */
+  /* Eight life areas: radar of earned XP against self-rating, with one colour block per area. */
+
+  // Zero sits on an inner ring, not the centre, so empty areas do not collapse the shape into spikes.
+  const onRadar = (share) => 0.2 + 0.8 * Math.max(0, Math.min(1, share));
+
+  // Shared by the page SVG and the share card canvas, so both draw the same chart.
+  function radarGeometry(cx, cy, rMax) {
+    const count = areas.length || 8;
+    const top = Math.max(1, ...areas.map((a) => a.xp));
+    const angle = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
+    const at = (theta, radius) => [cx + radius * Math.cos(theta), cy + radius * Math.sin(theta)];
+    return {
+      count,
+      angle,
+      pt: (i, ratio, extra = 0) => at(angle(i), rMax * ratio + extra),
+      xp: areas.map((a) => onRadar(a.xp / top)),
+      self: areas.map((a) => onRadar((a.rating || 0) / 5)),
+      // Side labels stack their words so "Giving back" never leaves the frame.
+      label(i, gap, lineHeight) {
+        const cos = Math.cos(angle(i));
+        const sin = Math.sin(angle(i));
+        const side = Math.abs(cos) > 0.2;
+        const words = side ? areas[i].label.split(' ') : [areas[i].label];
+        const [x, y] = at(angle(i), rMax + gap);
+        const rows = words.length + 1;
+        const first = sin < -0.9 ? -(rows - 1) * lineHeight : sin > 0.9 ? lineHeight * 0.7 : sin < -0.2 ? -(rows - 1.5) * lineHeight : 0;
+        return { x, y: y + first, words, align: !side ? 'center' : cos > 0 ? 'left' : 'right' };
+      },
+    };
+  }
+
+  function radarSvg() {
+    const geo = radarGeometry(300, 250, 160);
+    const xy = (point) => point.map((n) => n.toFixed(1)).join(',');
+    const poly = (cls, ratios) => svgEl('polygon', { class: cls, points: ratios.map((r, i) => xy(geo.pt(i, r))).join(' ') });
+    const anchors = { left: 'start', center: 'middle', right: 'end' };
+
+    const dial = areas.map((a, i) => {
+      const edge = (offset) => xy([300 + 172 * Math.cos(geo.angle(i) + (offset * Math.PI) / geo.count), 250 + 172 * Math.sin(geo.angle(i) + (offset * Math.PI) / geo.count)]);
+      return svgEl('path', { class: 'dial', 'data-area': a.id, d: `M${edge(-0.9)} A172 172 0 0 1 ${edge(0.9)}` });
+    });
+    const grid = () => [
+      [0.2, 0.4, 0.6, 0.8, 1].map((ratio) => poly('grid', areas.map(() => ratio))),
+      areas.map((_, i) => {
+        const [x2, y2] = geo.pt(i, 1);
+        return svgEl('line', { class: 'grid', x1: 300, y1: 250, x2: x2.toFixed(1), y2: y2.toFixed(1) });
+      }),
+    ];
+    const dots = areas.map((a, i) => {
+      if (!a.xp) return null;
+      const [x, y] = geo.pt(i, geo.xp[i]);
+      return svgEl('circle', { class: 'dot', 'data-area': a.id, cx: x.toFixed(1), cy: y.toFixed(1), r: 8 },
+        svgEl('title', null, `${a.label}: ${a.xp} XP`));
+    });
+    const labels = areas.map((a, i) => {
+      const { x, y, words, align } = geo.label(i, 34, 24);
+      const line = (value, row, cls) => svgEl('text', { x: x.toFixed(1), y: (y + row * 24).toFixed(1), 'text-anchor': anchors[align], class: cls }, value);
+      return svgEl('g', null, words.map((word, row) => line(word, row, '')), line(`${a.xp} XP`, words.length, 'val'));
+    });
+
+    const summary = areas.map((a) => `${a.label}: ${a.xp} XP, self-rating ${a.rating} out of 5`).join('; ');
+    return svgEl('svg', { class: 'radar', viewBox: '0 0 600 510', role: 'img', 'aria-label': `Skill area radar chart. ${summary}` },
+      grid(), dial, poly('earned', geo.xp), poly('casing', geo.self), poly('self', geo.self), dots, labels);
+  }
 
   function tree() {
-    const top = Math.max(1, ...areas.map((a) => a.xp));
+    const top = Math.max(0, ...areas.map((a) => a.xp));
     const statusNote = { active: '', done: ' (done)', suggested: ' (suggested)', paused: ' (paused)' };
     const rows = areas.map((area) => {
-      const fill = el('div', { class: 'fill' }, el('h3', null, area.label));
-      fill.style.setProperty('--share', String(area.xp / top));
-      const self = el('div', { class: 'self', 'aria-hidden': 'true' });
-      self.style.setProperty('--share', String(Math.min(5, area.rating || 0) / 5));
       const own = skills
         .filter((skill) => skill.area === area.id && skill.status in statusNote)
         .map((skill) => `${skill.title}${statusNote[skill.status]}`);
-      return el('li', { class: 'area', 'data-area': area.id },
-        el('div', { class: 'plot' }, fill, el('p', null, `${area.xp} XP`)),
-        area.rating > 0 && self,
-        el('p', { class: 'note' },
-          area.rating ? `Self-rated ${area.rating} of 5. ` : 'Unrated. ',
-          own.length ? own.join(', ') : 'Nothing installed'));
+      return el('li', { class: 'area light', 'data-area': area.id },
+        el('h3', null, area.label),
+        el('p', { class: 'score' }, `${area.xp} XP`),
+        el('p', null, el('b', null, area.rating ? `Self-rated ${area.rating} of 5` : 'Unrated')),
+        el('p', null, own.length ? own.join(', ') : 'Nothing installed'));
     });
 
-    const heading = (title) => el('div', { class: 'head pad' }, el('h2', { id: 'tree' }, title));
     const body = areas.length
-      ? [
-        el('p', { class: 'legend pad' }, `Colour bar: earned XP${areas.some((a) => a.xp) ? ` (full width = ${top} XP)` : ''}. White line: self-rating (full width = 5 of 5).`),
-        el('ul', { class: 'areas' }, rows),
-      ]
-      : el('div', { class: 'pad' }, empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard'));
-    return el('section', { 'aria-labelledby': 'tree', id: 'tree-section', class: 'areas-band band blue' }, heading('Human skill tree'), body);
+      ? el('div', { class: 'tree-grid' },
+        el('div', { class: 'radar-pane' },
+          radarSvg(),
+          el('ul', { class: 'legend', 'aria-hidden': 'true' },
+            el('li', null, el('i', { class: 'key-xp' }), top ? `earned XP (edge = ${top} XP)` : 'earned XP'),
+            el('li', null, el('i', { class: 'key-self' }), 'self-rating (edge = 5 of 5)'))),
+        el('ul', { class: 'areas' }, rows))
+      : empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard');
+    return section('tree', 'Human skill tree', 'areas-band band pad blue', body);
   }
 
   /* Achievements: every one is computed from logged data, nothing is stored or invented. */
@@ -731,27 +821,87 @@
       name: skill.id, sub: plural(skill.sessionsTotal || 0, 'session'), fill: color(skill.area),
     }));
     if (installed.length > shown.length) shown.push({ name: `and ${installed.length - shown.length} more`, sub: '', fill: white });
-    const width = 1200 / (shown.length || 1);
+    const height = 322 / (shown.length || 1);
     shown.forEach((block, i) => {
-      rect(i * width, 308, width - (i < shown.length - 1 ? 4 : 0), 150, block.fill);
-      ctx.font = display(26);
-      const name = wrap(block.name, width - 56);
+      const y = 308 + i * height;
+      const middle = y + height / 2;
+      rect(0, y, 600, height - (i < shown.length - 1 ? 4 : 0), block.fill);
+      ctx.font = text(18, 800);
+      const subWidth = ctx.measureText(block.sub).width;
+      write(block.sub, 576 - subWidth, middle + 6, text(18, 800), ink);
+      ctx.font = display(24);
+      const name = wrap(block.name, 520 - subWidth);
       if (name.length > 2) name.splice(1, name.length, `${name[1].slice(0, -1)}...`);
-      name.forEach((line, n) => write(line, i * width + 28, 350 + n * 32, display(26), ink));
-      write(block.sub, i * width + 28, 434, text(20, 800), ink);
+      name.forEach((line, n) => write(line, 48, middle + 8 + (n - (name.length - 1) / 2) * 28, display(24), ink));
     });
 
-    const top = Math.max(1, ...areas.map((a) => a.xp));
-    const step = 1104 / (areas.length || 1);
-    areas.forEach((area, i) => {
-      const x = 48 + i * step;
-      const height = 8 + (area.xp / top) * 56;
-      rect(x, 544 - height, step - 14, height, color(area.id));
-      write(area.label, x, 570, text(18, 800));
-      write(`${area.xp} XP`, x, 593, text(17));
-      write(area.rating ? `self ${area.rating} of 5` : 'unrated', x, 615, text(17));
-    });
+    if (areas.length) drawRadar(ctx, { color, ink, white, sun: token('--sunflower'), display, text, write });
     return canvas;
+  }
+
+  function drawRadar(ctx, { color, ink, white, sun, display, text, write }) {
+    const cx = 900;
+    const cy = 440;
+    const geo = radarGeometry(cx, cy, 120);
+    const path = (ratios) => {
+      ctx.beginPath();
+      ratios.forEach((r, i) => ctx[i ? 'lineTo' : 'moveTo'](...geo.pt(i, r)));
+      ctx.closePath();
+    };
+    const stroke = (style, width, dash = []) => {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.45;
+    [0.2, 0.4, 0.6, 0.8, 1].forEach((ratio) => { path(areas.map(() => ratio)); stroke(white, 1.5); });
+    areas.forEach((_, i) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(...geo.pt(i, 1));
+      stroke(white, 1.5);
+    });
+    ctx.globalAlpha = 1;
+    areas.forEach((a, i) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 129, geo.angle(i) - (0.9 * Math.PI) / geo.count, geo.angle(i) + (0.9 * Math.PI) / geo.count);
+      stroke(color(a.id), 11);
+    });
+    path(geo.xp);
+    ctx.fillStyle = white;
+    ctx.fill();
+    stroke(white, 2);
+    path(geo.self);
+    stroke(ink, 7);
+    stroke(sun, 3, [8, 6]);
+    areas.forEach((a, i) => {
+      if (!a.xp) return;
+      ctx.beginPath();
+      ctx.arc(...geo.pt(i, geo.xp[i]), 6, 0, 2 * Math.PI);
+      ctx.fillStyle = color(a.id);
+      ctx.fill();
+      stroke(ink, 2.5);
+    });
+    areas.forEach((a, i) => {
+      const { x, y, words, align } = geo.label(i, 26, 18);
+      ctx.textAlign = align;
+      words.forEach((word, row) => write(word, x, y + row * 18, display(16)));
+      write(`${a.xp} XP`, x, y + words.length * 18, text(15, 800));
+      ctx.textAlign = 'left';
+    });
+
+    write('earned XP', 1104, 590, text(15, 800));
+    write('self-rating', 1104, 615, text(15, 800));
+    ctx.fillStyle = white;
+    ctx.fillRect(1064, 579, 30, 12);
+    ctx.beginPath();
+    ctx.moveTo(1064, 610);
+    ctx.lineTo(1094, 610);
+    stroke(sun, 4, [8, 6]);
   }
 
   async function downloadCard(status) {
