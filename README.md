@@ -78,3 +78,5 @@ No dependencies. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE). An affectionate parody: not affiliated with or endorsed by Vercel, Anthropic or the authors of `find-skills`.
+
+The dashboard uses [Dela Gothic One](https://github.com/syakuzen/DelaGothic) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License ([licences](skills/find-human-skills/assets/fonts)).

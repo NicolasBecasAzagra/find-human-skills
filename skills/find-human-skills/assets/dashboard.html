@@ -1,437 +1,234 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0e1020">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2438c9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>find-human-skills: character sheet</title>
 <link rel="icon" href="data:,">
-<script>
-  // Theme is set before first paint: stored choice first, system preference otherwise.
-  (() => {
-    let stored = null;
-    try { stored = localStorage.getItem('fhs-theme'); } catch { /* storage blocked */ }
-    const system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.dataset.theme = stored === 'light' || stored === 'dark' ? stored : system;
-  })();
-</script>
 <style>
-  /* Tokens. Dark is the primary theme. */
+  /*__FHS_FONTS__*/
+  /* One printed poster: flat inks, no shadows, no gradients. Ink type on every light colour, white type on cobalt. */
   :root {
-    color-scheme: dark;
-    --bg: #0e1020;
-    --surface: #161a30;
-    --surface-2: #20253f;
-    --line: #2b3154;
-    --line-strong: #4a5282;
-    --ink: #f2f3fb;
-    --muted: #a9aecb;
-    --lime: #c6f432;
-    --on-lime: #0e1020;
-    --accent-text: #c6f432;
-    --accent-mark: #c6f432;
-    --lime-edge: #c6f432;
-    --radar-fill: rgba(198, 244, 50, 0.2);
-    --heat-0: #20253f;
-    --heat-1: #4d5c2c;
-    --heat-2: #86a52f;
-    --heat-3: #c6f432;
-    --body: #ff8f5c;
-    --mind: #6ec1ff;
-    --craft: #ffcb45;
-    --art: #ff85cf;
-    --people: #b9a1ff;
-    --nature: #4fd98c;
-    --work: #3fd6d0;
-    --give: #ff7285;
-  }
-  :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #f7f4ec;
-    --surface: #fffefa;
-    --surface-2: #edeadf;
-    --line: #dcd7c7;
-    --line-strong: #8d8a7b;
-    --ink: #12142a;
-    --muted: #4d5168;
-    --accent-text: #486000;
-    --accent-mark: #587500;
-    --lime-edge: #6b8c00;
-    --radar-fill: rgba(150, 196, 0, 0.26);
-    --heat-0: #e7e3d6;
-    --heat-1: #c4dd78;
-    --heat-2: #84a81c;
-    --heat-3: #466000;
-    --body: #a8430f;
-    --mind: #0b62a6;
-    --craft: #7a5600;
-    --art: #a81f6c;
-    --people: #6440b8;
-    --nature: #0d6e40;
-    --work: #05696a;
-    --give: #b41f3e;
-  }
-  :root {
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --display: "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", "Helvetica Neue", "Arial Narrow", sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    --radius: 20px;
-    --radius-sm: 10px;
+    --cobalt: #2438c9;
+    --ink: #14163a;
+    --white: #ffffff;
+    --tomato: #ff5a36;
+    --sunflower: #ffd23f;
+    --mint: #b8f2e6;
+    --pink: #ffb3c7;
+    --sky: #9fd8ff;
+    --leaf: #8bd67f;
+    --manila: #f2dcae;
+    --tangerine: #ff9a3c;
+    --display: 'FHS Display', 'Arial Black', 'Helvetica Neue', sans-serif;
+    --text: 'FHS Text', 'Helvetica Neue', Arial, sans-serif;
+    --pad: clamp(1.25rem, 4vw, 3rem);
+    --band: clamp(2.75rem, 6vw, 5rem);
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
-  [data-area] { --area: var(--accent-text); }
-  [data-area="body"] { --area: var(--body); }
-  [data-area="mind"] { --area: var(--mind); }
-  [data-area="craft"] { --area: var(--craft); }
-  [data-area="art"] { --area: var(--art); }
-  [data-area="people"] { --area: var(--people); }
-  [data-area="nature"] { --area: var(--nature); }
-  [data-area="work"] { --area: var(--work); }
-  [data-area="give"] { --area: var(--give); }
-  @media (forced-colors: active) {
-    :root, :root[data-theme="light"] {
-      --bg: Canvas; --surface: Canvas; --surface-2: Canvas; --ink: CanvasText; --muted: CanvasText;
-      --line: CanvasText; --line-strong: CanvasText; --lime: Highlight; --on-lime: HighlightText;
-      --accent-text: LinkText; --accent-mark: Highlight; --lime-edge: Highlight;
-      --heat-1: GrayText; --heat-2: Highlight; --heat-3: Highlight;
-    }
-    .xp-fill, .meter i.on, .area-bar span, .heat i, .column i, .week-dots i.on { forced-color-adjust: none; }
-  }
+  [data-area] { --area: var(--white); }
+  [data-area="body"] { --area: var(--tomato); }
+  [data-area="mind"] { --area: var(--sky); }
+  [data-area="craft"] { --area: var(--sunflower); }
+  [data-area="art"] { --area: var(--pink); }
+  [data-area="people"] { --area: var(--mint); }
+  [data-area="nature"] { --area: var(--leaf); }
+  [data-area="work"] { --area: var(--manila); }
+  [data-area="give"] { --area: var(--tangerine); }
 
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 0.9375rem/1.55 var(--sans);
+    background: var(--cobalt);
+    color: var(--white);
+    font: 500 1.0625rem/1.5 var(--text);
+    font-synthesis: none;
     overflow-wrap: anywhere;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
-  ::selection { background: var(--lime); color: var(--on-lime); }
-  .page {
-    max-width: 82rem;
-    margin: 0 auto;
-    padding: 0 max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left)) 4rem max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right));
-  }
-  h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; padding: 0; }
+  ::selection { background: var(--sunflower); color: var(--ink); }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
-  h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
-  h2 { font-size: 2rem; font-weight: 800; line-height: 1.05; scroll-margin-top: 1rem; }
-  h3 { font-size: 1.45rem; font-weight: 700; line-height: 1.12; }
-  .mono { font-family: var(--mono); font-size: 0.8125rem; }
-  .muted { color: var(--muted); }
-  .num { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 0.95; }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 30; padding: 0.6rem 1rem; border-radius: var(--radius-sm); background: var(--lime); color: var(--on-lime); }
+  p { text-wrap: pretty; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
+  h2 { font-size: clamp(2rem, 5.5vw, 4rem); line-height: 1.05; letter-spacing: -0.01em; }
+  h3 { font-size: 1.5rem; line-height: 1.15; }
+  b, strong { font-weight: 800; }
+  em { font-style: normal; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  a { color: inherit; font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 4px; }
+
+  /* Each band says what focus looks like on its own colour. */
+  .blue { --focus: var(--white); color: var(--white); }
+  .light { --focus: var(--ink); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--focus, var(--white)); outline-offset: 3px; }
+  #main:focus-visible { outline-offset: -3px; }
+  .skip { position: absolute; left: 1rem; top: -6rem; z-index: 30; padding: 0.7rem 1.1rem; background: var(--white); color: var(--ink); }
   .skip:focus { top: 0.75rem; }
-  a { color: var(--accent-text); font-weight: 600; text-underline-offset: 0.2em; }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 3px solid var(--accent-mark); outline-offset: 3px; }
-  .icon { width: 1rem; height: 1rem; flex-shrink: 0; display: inline-block; vertical-align: middle; }
 
   button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.55rem 1.05rem;
-    font: 600 0.875rem/1.2 var(--sans);
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-sm);
+    min-height: 3rem;
+    padding: 0.7rem 1.5rem;
+    font: 800 1.0625rem/1.2 var(--text);
+    color: var(--white);
+    background: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 99px;
     cursor: pointer;
     touch-action: manipulation;
-    transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, filter 140ms ease;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
   }
-  @media (hover: hover) { button:hover { border-color: var(--ink); } }
+  @media (hover: hover) { button:hover { background: var(--white); color: var(--ink); } }
   button:active { transform: scale(0.97); }
-  .btn-lime { background: var(--lime); color: var(--on-lime); border-color: var(--lime-edge); font-weight: 750; }
-  @media (hover: hover) { .btn-lime:hover { border-color: var(--lime-edge); filter: brightness(1.07); } }
+  .blue button { background: var(--white); border-color: var(--white); color: var(--ink); }
+  @media (hover: hover) { .blue button:hover { background: var(--ink); color: var(--white); } }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .pad { padding-inline: max(var(--pad), env(safe-area-inset-left), (100% - 84rem) / 2); }
+  .band { padding-block: var(--band); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 
-  /* Top bar */
-  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; padding: 0.75rem 0; }
-  .who { min-width: 0; }
-  .who-name { font-family: var(--display); font-weight: 800; font-size: 1.35rem; line-height: 1.1; }
-  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  /* Hero */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 1.25rem; font-weight: 800; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 1.25rem; min-width: 0; margin-left: auto; }
+  .tools button { min-height: 2.75rem; padding: 0.45rem 1.15rem; font-size: 1rem; }
   .tools [role="status"]:empty { display: none; }
+  .hero { padding-block: clamp(1.25rem, 4vw, 3.25rem) clamp(2rem, 4vw, 3rem); }
+  h1 { font-size: clamp(2.6rem, 10.2vw, 8rem); line-height: 1.02; max-width: 11.5em; }
+  .lead { margin-top: clamp(1rem, 2vw, 1.5rem); max-width: 46rem; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.4; }
 
-  /* The level beam runs twice and stops. */
-  .level::before { animation-iteration-count: 2; }
-
-  /* Hero bento */
-  .hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-  .hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .level { grid-column: 1 / -1; }
-  @media (min-width: 34rem) {
-    .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .streak { grid-column: 1 / -1; }
-  }
-  @media (min-width: 62rem) {
-    .hero { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .level { grid-column: 1 / span 8; grid-row: 1 / span 2; }
-    .streak { grid-column: 9 / -1; }
-    .sessions { grid-column: 9 / span 2; }
-    .active { grid-column: 11 / -1; }
-  }
-  .level {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: clamp(1.15rem, 2vw, 1.5rem);
-    border-color: var(--line);
-    min-width: 0;
-  }
-  /* Border beam: a single lime arc travelling round the level block. */
-  @property --beam { syntax: "<angle>"; inherits: false; initial-value: 40deg; }
-  .level::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 2px;
-    border-radius: inherit;
-    background: conic-gradient(from var(--beam), transparent 0 68%, var(--accent-mark) 94%, transparent 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    animation: beam 7s linear infinite;
-  }
-  .level-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1.5rem; }
-  h1 { font-size: clamp(4.25rem, 9vw, 6rem); font-weight: 800; line-height: 0.85; font-variant-numeric: tabular-nums; }
-  .xp-total { font-size: 1.75rem; color: var(--accent-text); }
-  .xp-track { height: 1.25rem; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-  .xp-fill { display: block; height: 100%; background: var(--accent-mark); border-radius: 6px; transform-origin: left; animation: grow 700ms var(--ease-out); }
-  .xp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin-top: 0.5rem; color: var(--muted); }
-  .xp-meta strong { color: var(--ink); }
-  .week { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
-  .week > p { font-size: 1.0625rem; font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .chips li { max-width: 100%; }
-  .chips a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    max-width: 100%;
-    min-height: 2.25rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--area) 14%, transparent);
-    color: var(--ink);
-    font-size: 0.875rem;
-    text-decoration: none;
-    border: 1px solid transparent;
-    transition: border-color 140ms ease;
-  }
-  @media (hover: hover) { .chips a:hover { border-color: var(--area); } }
-  .chips .icon { color: var(--area); }
-  .chips a > span { min-width: 0; }
-  .chips b { font-variant-numeric: tabular-nums; color: var(--area); white-space: nowrap; }
-  .stat { display: flex; flex-direction: column; justify-content: space-between; gap: 0.35rem; padding: 0.9rem 1.15rem; min-width: 0; }
-  .stat dt { color: var(--muted); font-weight: 600; font-size: 0.875rem; }
-  .stat .num { font-size: clamp(2.75rem, 5vw, 3.75rem); }
-  .streak { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
-  .streak-main { display: flex; align-items: center; gap: 0.75rem; }
-  .streak .icon { width: 2.25rem; height: 2.25rem; color: var(--accent-text); }
-  .streak .num { font-size: clamp(3.5rem, 7vw, 5rem); }
-  .week-dots { display: flex; align-items: flex-end; gap: 4px; flex: 1 1 9rem; justify-content: flex-end; }
-  .week-dots i { width: 100%; max-width: 0.9rem; height: 2rem; border-radius: 4px; background: var(--surface-2); }
-  .week-dots i.on { background: var(--accent-mark); }
-
-  @media (max-width: 33.99rem) {
-    .stat { padding: 0.75rem; }
-    .stat dt { font-size: 0.75rem; }
-    .stat .num, .streak .num { font-size: 2.5rem; }
-    .streak { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
-    .streak-main { flex: 1; }
-    .streak-main > div { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
-    .streak .icon, .week-dots { display: none; }
+  /* This week: flat blocks, one per skill, that always fill the row */
+  .quests { --cols: var(--wide, 4); display: flex; flex-wrap: wrap; gap: 4px; }
+  .quest { display: flex; flex: 1 1 calc(100% / var(--cols) - 4px); flex-direction: column; gap: 1.25rem; min-width: 0; padding: clamp(1.5rem, 2.4vw, 2.25rem) max(clamp(1.25rem, 2.2vw, 2rem), env(safe-area-inset-left)); background: var(--area); animation: press 500ms var(--ease-out) backwards; }
+  .quest:nth-child(2) { animation-delay: 60ms; }
+  .quest:nth-child(3) { animation-delay: 120ms; }
+  .quest:nth-child(n + 4) { animation-delay: 180ms; }
+  .quest h3 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); }
+  .when { line-height: 1.5; }
+  .when p:empty { display: none; }
+  .about { display: flex; flex-direction: column; gap: 0.6rem; }
+  .meta { font-size: 0.9375rem; }
+  .count { margin-top: auto; font: 400 clamp(2.75rem, 4.6vw, 4rem)/1 var(--display); }
+  .act { display: flex; flex-direction: column; gap: 0.6rem; }
+  .act button { width: 100%; }
+  .act button.is-copied { background: var(--white); color: var(--ink); }
+  .act p { font-size: 0.875rem; line-height: 1.4; }
+  .act input { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: 500 1rem var(--text); color: var(--ink); background: var(--white); border: 3px solid var(--ink); }
+  @media (max-width: 68rem) { .quests { --cols: min(var(--wide, 4), 2); } }
+  @media (max-width: 40rem) { .quests { --cols: 1; } }
+  @media (min-width: 56rem) {
+    .solo .quest { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: auto auto 1fr; gap: 1.25rem 4rem; padding-inline: max(var(--pad), (100% - 84rem) / 2); }
+    .solo .quest h3 { grid-column: 1; font-size: 3.5rem; }
+    .solo .when, .solo .about { grid-column: 1; }
+    .solo .count { grid-column: 2; grid-row: 1 / 3; align-self: end; margin: 0; font-size: 6rem; }
+    .solo .act { grid-column: 2; grid-row: 3; align-self: start; }
   }
 
-  /* Sections */
-  section { margin-top: 3.25rem; }
-  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.25rem; margin-bottom: 1rem; }
-  .head p { color: var(--muted); }
-  #week-section { margin-top: 1.25rem; }
+  /* Up to four side by side: titles, details, counts and buttons share the same baselines. */
+  @media (min-width: 68.01rem) {
+    .quests.row { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); row-gap: 0; }
+    .row .quest { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 1.25rem; align-content: start; }
+    .row .count { align-self: end; }
+  }
 
-  /* This week: quest cards */
-  .quests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
-  .quest {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.15rem;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .quest::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--area) 18%, transparent), transparent 70%);
-    opacity: 0;
-    transition: opacity 200ms ease;
-  }
-  @media (hover: hover) {
-    .quest { transition: border-color 160ms ease; }
-    .quest:hover { border-color: var(--area); }
-    .quest:hover::before { opacity: 1; }
-  }
-  .quest { scroll-margin-top: 1rem; }
-  .quest:target { border-color: var(--area); }
-  .quest:focus-within { border-color: var(--area); }
-  .quest-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.65rem 0.25rem 0.5rem;
-    border-radius: 7px;
-    background: color-mix(in srgb, var(--area) 14%, transparent);
-    color: var(--area);
-    font-weight: 700;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
-  .target { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .target .done { color: var(--accent-text); display: inline-flex; align-items: center; gap: 0.25rem; }
-  .meter { display: flex; gap: 3px; }
-  .meter i { width: 0.85rem; height: 0.5rem; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--line-strong); }
-  .meter i.on { background: var(--area); border-color: var(--area); }
-  .quest h3 { font-size: 1.6rem; }
-  .quest-head + div { margin-top: -0.15rem; }
-  .sub { color: var(--muted); font-size: 0.8125rem; margin-top: 0.25rem; }
-  .first-step { padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 0.9375rem; }
-  .first-step b { display: block; font-size: 0.75rem; color: var(--area); }
-  .facts { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: 0.8125rem; color: var(--muted); }
-  .fact { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
-  .fact > span { min-width: 0; }
-  .act { margin-top: auto; padding-top: 0.25rem; display: flex; flex-direction: column; gap: 0.45rem; }
-  .act button { width: 100%; min-height: 3rem; font-size: 1rem; }
-  .act button.is-copied { background: var(--surface-2); color: var(--accent-text); border-color: var(--accent-mark); }
-  .act p { font-size: 0.75rem; color: var(--muted); }
-  .act input { width: 100%; padding: 0.55rem 0.65rem; font: 1rem var(--mono); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+  /* Totals, printed along the foot of the poster */
+  .totals { padding-block: 1.75rem 2.25rem; }
+  .sums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 2.75rem; font-size: 1.25rem; }
+  .sums b { margin-right: 0.5rem; font: 400 1.75rem var(--display); }
+  .sums .since { margin-left: auto; font-size: 1.0625rem; }
+  .xp { margin-top: 1.25rem; }
+  .xp-track { height: 1.25rem; background: var(--ink); }
+  .xp-fill { display: block; height: 100%; background: var(--sunflower); }
+  .xp p { margin-top: 0.5rem; font-size: 0.9375rem; }
 
-  .empty { padding: 1.5rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
-  .empty p { max-width: 65ch; }
-  .say { display: inline-block; margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--surface-2); font: 0.875rem var(--mono); color: var(--accent-text); user-select: all; }
-
-  /* Skill tree: radar centrepiece + area tiles */
-  .tree-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-  @media (min-width: 66rem) { .tree-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
-  .radar-pane { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: clamp(0.5rem, 2vw, 1.5rem); min-width: 0; }
-  .radar { width: 100%; max-width: 36rem; height: auto; overflow: visible; }
-  .radar text { font-family: var(--display); font-size: 17px; font-weight: 700; fill: var(--area); }
-  .radar text.val { font-size: 14px; font-weight: 600; fill: var(--muted); }
-  @media (max-width: 34rem) {
-    .radar text { font-size: 21px; }
-    .radar text.val { font-size: 17px; }
-  }
-  .radar .shape { transform-origin: 250px 220px; animation: bloom 600ms var(--ease-out); }
-  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 1.5rem; font-size: 0.8125rem; padding: 0 0.5rem 0.5rem; }
-  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .key-xp { width: 1.1rem; height: 0.75rem; border-radius: 3px; background: var(--radar-fill); border: 2px solid var(--accent-mark); }
-  .key-self { width: 1.4rem; border-top: 2px dashed var(--ink); }
-  .areas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; }
-  @media (min-width: 36rem) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .area { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.9rem 1rem; min-width: 0; }
-  .area-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0; }
-  .area-title .icon { width: 1.2rem; height: 1.2rem; color: var(--area); }
-  .area-title h3 { font-size: 1.25rem; min-width: 0; }
-  .area-xp { margin-left: auto; font-size: 1.25rem; color: var(--area); }
-  .area-bar { height: 0.4rem; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-  .area-bar span { display: block; height: 100%; background: var(--area); }
-  .rating { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); }
-  .pips { display: inline-flex; gap: 3px; }
-  .pips i { width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--line-strong); }
-  .pips i.on { background: var(--area); border-color: var(--area); }
-  .leaves { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-  .leaf { padding: 0.1rem 0.5rem; border-radius: 6px; border: 1px solid var(--line-strong); max-width: 100%; font-size: 0.75rem; }
-  .leaf.installed { border-color: transparent; background: color-mix(in srgb, var(--area) 14%, transparent); color: var(--area); font-weight: 700; }
-  .leaf.pending { border-style: dashed; color: var(--muted); }
-  .area > p { font-size: 0.75rem; }
-  .root { grid-column: 1 / -1; color: var(--muted); }
+  /* Areas: eight flat bars bleeding off the left edge */
+  .areas-band { border-top: 4px solid var(--white); }
+  .areas-band .head { margin-bottom: 1rem; }
+  .legend { margin-bottom: 2rem; font-size: 0.9375rem; }
+  .areas { --base: clamp(9.5rem, 24vw, 19rem); --tail: clamp(7rem, 13vw, 12rem); --edge: max(var(--pad), env(safe-area-inset-left), (100% - 84rem) / 2); display: flex; flex-direction: column; gap: 1.75rem; }
+  .plot { display: flex; align-items: center; gap: 0.9rem; }
+  .fill { flex: none; width: calc(var(--edge) + var(--base) + (100% - var(--edge) - var(--base) - var(--tail)) * var(--share)); padding: 0.6rem 1rem 0.6rem var(--edge); background: var(--area); color: var(--ink); }
+  .fill h3 { font-size: clamp(1.15rem, 2.8vw, 2.25rem); }
+  .plot p { font: 400 clamp(1rem, 2vw, 1.75rem) var(--display); white-space: nowrap; }
+  .self { height: 6px; margin-top: 4px; width: calc(var(--edge) + var(--base) + (100% - var(--edge) - var(--base) - var(--tail)) * var(--share)); background: var(--white); }
+  .area > .note { margin-top: 0.5rem; padding-inline: var(--edge); font-size: 0.9375rem; }
 
   /* Activity */
-  .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
-  @media (min-width: 62rem) { .activity { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
-  .charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; }
-  .heat-card, .chart-card, .log-card { padding: 1.15rem; min-width: 0; }
-  .heat-wrap { display: flex; gap: 0.5rem; }
+  .sun { background: var(--sunflower); }
+  .charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: end; }
+  @media (min-width: 62rem) { .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; } }
+  .heat-wrap { display: flex; gap: 0.6rem; }
   .heat-days, .heat { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .heat-days { font-size: 0.6875rem; color: var(--muted); line-height: 1; align-items: center; }
-  .heat { flex: 1; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: column; }
-  .heat i { aspect-ratio: 1.35; border-radius: 4px; background: var(--heat-0); }
-  .heat i[data-n="1"], .scale i[data-n="1"] { background: var(--heat-1); }
-  .heat i[data-n="2"], .scale i[data-n="2"] { background: var(--heat-2); }
-  .heat i[data-n="3"], .scale i[data-n="3"] { background: var(--heat-3); }
-  .heat i.today { outline: 2px solid var(--ink); outline-offset: 1px; }
-  .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.85rem; font-size: 0.75rem; color: var(--muted); }
-  .scale i { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--heat-0); }
+  .heat-days { align-items: center; font-size: 0.8125rem; line-height: 1; }
+  .heat { flex: 1; min-width: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: column; }
+  .heat i, .scale i { background: #ffe694; }
+  .heat i { aspect-ratio: 1.35; }
+  .heat i[data-n="1"], .scale i[data-n="1"] { background: #8b96e3; }
+  .heat i[data-n="2"], .scale i[data-n="2"] { background: var(--cobalt); }
+  .heat i[data-n="3"], .scale i[data-n="3"] { background: var(--ink); }
+  .heat i.today { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 1rem; font-size: 0.875rem; }
+  .scale i { width: 0.85rem; height: 0.85rem; }
   .scale span:first-child { margin-right: auto; }
-  .chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3px, 1vw, 0.5rem); }
+  .chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3px, 0.6vw, 0.5rem); }
   .chart li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-  .column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 8.5rem; border-bottom: 1px solid var(--line-strong); }
-  .column i { display: block; width: 100%; border-radius: 5px 5px 0 0; background: var(--line-strong); }
-  .chart li:last-child .column i { background: var(--accent-mark); }
-  .tick { height: 1.35rem; margin-top: 0.35rem; white-space: nowrap; font-size: 0.6875rem; color: var(--muted); }
-  .chart li:last-child .tick { align-self: flex-end; color: var(--accent-text); font-weight: 700; }
-  .log-card h3 { margin-bottom: 0.35rem; }
-  .log li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
-  .log li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .log time { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  .log .title { font-weight: 600; }
-  .log p + p { font-size: 0.8125rem; color: var(--muted); }
+  .column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 14rem; border-bottom: 4px solid var(--ink); }
+  .column span { font: 400 clamp(0.875rem, 1.4vw, 1.25rem) var(--display); }
+  .column i { display: block; width: 100%; background: var(--cobalt); }
+  .chart li:last-child .column i { background: var(--ink); }
+  .tick { height: 1.5rem; margin-top: 0.35rem; white-space: nowrap; font-size: 0.8125rem; }
+  .chart li:last-child .tick { align-self: flex-end; font-weight: 800; }
 
-  /* Achievements */
-  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 0.75rem; }
-  .badge { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1rem; min-width: 0; }
-  .badge > div { min-width: 0; }
-  .medal { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3.25rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--lime); color: var(--on-lime); }
-  .medal .icon { width: 1.4rem; height: 1.4rem; }
-  .badge h3 { font-size: 1.15rem; }
-  .badge p { font-size: 0.8125rem; color: var(--muted); }
-  .badge.locked { background: transparent; border-style: dashed; }
-  .badge.locked .medal { background: var(--surface-2); color: var(--muted); }
+  .log-band h3 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom: 1.25rem; }
+  .log li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-block: 0.9rem; border-top: 2px solid var(--white); }
+  .log .title { font-weight: 800; }
+  .log .note { grid-column: 3; grid-row: 1; }
+  @media (max-width: 48rem) {
+    .log li { grid-template-columns: 4.5rem minmax(0, 1fr); }
+    .log li > div, .log li > .note { grid-column: 2; grid-row: auto; }
+  }
 
-  /* Backlog */
-  .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
-  .tab { background: transparent; }
-  .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
-  .group-card { padding: 1.15rem; min-width: 0; }
-  .group-card[hidden] { display: none; }
-  .group-card h3 { padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
-  .group-card li { padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
-  .group-card li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .group-card .name { font-weight: 600; }
-  .group-card .meta { font-size: 0.8125rem; color: var(--muted); }
-  .group-card .meta b { color: var(--area); }
-  .group-card.dropped .name { text-decoration: line-through; color: var(--muted); }
+  /* Achievements: a printed list, unlocked first */
+  .mint { background: var(--mint); }
+  .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); column-gap: 4rem; }
+  .badge { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 1rem; border-top: 3px solid var(--ink); min-width: 0; }
+  .badge h3 { min-width: 0; font-size: clamp(1.35rem, 2.4vw, 2rem); }
+  .badge.locked h3 { font: 800 1.25rem/1.3 var(--text); }
+  .badge p { font-weight: 800; }
+  .badge.locked p { font-weight: 500; }
 
-  footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; color: var(--muted); }
-  footer p { max-width: 70ch; }
-  footer .ok { color: var(--accent-text); font-family: var(--mono); font-weight: 700; }
+  /* Not this week */
+  .rose { background: var(--pink); }
+  .hint { margin: -1rem 0 1.5rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
+  .tabs button { background: transparent; color: var(--ink); min-height: 2.75rem; padding: 0.45rem 1.15rem; font-size: 1rem; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  @media (hover: hover) { .tabs button[aria-pressed="false"]:hover { background: var(--white); } }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 3rem; }
+  .group { min-width: 0; }
+  .group[hidden] { display: none; }
+  .group h3 { padding-bottom: 0.75rem; border-bottom: 3px solid var(--ink); }
+  .group li { padding-block: 0.9rem; border-bottom: 1px solid var(--ink); }
+  .group .name { font-weight: 800; font-size: 1.1875rem; }
+  .group.dropped .name { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+  /* Empty states: the sentence to say, set large */
+  .empty p { max-width: 40rem; font-size: 1.25rem; }
+  .empty .say { display: block; margin-top: 1rem; max-width: 24em; font: 400 clamp(1.5rem, 4vw, 2.75rem)/1.2 var(--display); user-select: all; }
+
+  footer { padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; border-top: 4px solid var(--white); font-size: 0.9375rem; }
+  footer p { max-width: 40rem; }
+  noscript { display: block; padding: 2rem; }
 
   /* Celebration */
   .toast {
@@ -439,45 +236,40 @@
     left: 50%;
     bottom: calc(1.25rem + env(safe-area-inset-bottom));
     z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
     width: max-content;
     max-width: calc(100vw - 2rem);
-    padding: 0.8rem 1.1rem;
-    border-radius: 12px;
+    padding: 0.9rem 1.4rem;
+    border: 3px solid var(--white);
     background: var(--ink);
-    color: var(--bg);
-    font-weight: 600;
+    color: var(--white);
+    font-weight: 800;
     pointer-events: none;
     visibility: hidden;
-    opacity: 0;
     transform: translate(-50%, 1rem);
-    transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s 240ms;
+    transition: transform 240ms var(--ease-out), visibility 0s 240ms;
   }
-  .toast.show { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition-delay: 0s; }
-  .bit { position: fixed; z-index: 25; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
+  .toast.show { visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .bit { position: fixed; z-index: 25; width: 10px; height: 14px; pointer-events: none; }
 
-  @keyframes beam { to { --beam: 400deg; } }
-  @keyframes slide { to { transform: translateX(-50%); } }
-  @keyframes grow { from { transform: scaleX(0); } }
-  @keyframes bloom { from { transform: scale(0.4); } }
+  @keyframes press { from { transform: translateY(1.5rem); } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  @media (forced-colors: active) {
+    .xp-track, .xp-fill, .fill, .self, .heat i, .scale i, .column i { forced-color-adjust: none; }
+    .quest, .xp-track { border: 2px solid CanvasText; }
   }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="page">
-  <header id="top"></header>
-  <main id="main" tabindex="-1"></main>
-  <footer>
-    <p>Everything on this page comes from files on your computer. To update it, ask your agent for your dashboard again.</p>
-    <span class="ok">0 vulnerabilities</span>
-  </footer>
-</div>
+<header id="top" class="blue"></header>
+<main id="main" tabindex="-1"></main>
+<footer class="blue pad">
+  <p>Everything on this page comes from files on your computer. To update it, ask your agent for your dashboard again.</p>
+  <span>0 vulnerabilities</span>
+</footer>
 <noscript>This dashboard needs JavaScript. It runs only on your computer.</noscript>
 
 <script type="application/json" id="fhs-data">__FHS_DATA__</script>
@@ -485,7 +277,6 @@
 (() => {
   'use strict';
 
-  const SVG_NS = 'http://www.w3.org/2000/svg';
   let data = {};
   try {
     data = JSON.parse(document.getElementById('fhs-data').textContent) || {};
@@ -515,93 +306,25 @@
     return node;
   }
 
-  function svgEl(tag, attrs, ...children) {
-    const node = document.createElementNS(SVG_NS, tag);
-    for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, String(value));
-    node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
-    return node;
-  }
-
-  const ICONS = {
-    flame: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z',
-    box: 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.3 7l8.7 5 8.7-5 M12 22V12',
-    activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
-    check: 'M20 6 9 17l-5-5',
-    download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
-    pin: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
-    clock: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3 3',
-    tag: 'M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z M7 7h.01',
-    link: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14 21 3',
-    sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
-    moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z',
-    lock: 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',
-    star: 'm12 2 3 6.5 7 .9-5 4.8 1.3 7L12 17.8 5.700 21.200 7 14.200 2 9.400l7-.9z',
-    trophy: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3',
-    target: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
-    grid: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
-    // Area emblems
-    body: 'M18 8h1a4 4 0 0 1 0 8h-1 M6 8H5a4 4 0 0 0 0 8h1 M6 12h12 M8 6v12 M16 6v12',
-    mind: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
-    craft: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
-    art: 'M12 19l7-7 3 3-7 7-3-3z M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z M2 2l7.586 7.586',
-    people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
-    nature: 'm8 3 4 8 5-5 5 15H2L8 3z',
-    work: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16 M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z',
-    give: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',
-  };
-
-  function icon(name, cls = 'icon') {
-    return svgEl('svg', {
-      class: cls,
-      viewBox: '0 0 24 24',
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': '2',
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-      'aria-hidden': 'true',
-    }, svgEl('path', { d: ICONS[name] || ICONS.box }));
-  }
-
   function day(iso, options = { month: 'short', day: 'numeric' }) {
     const value = new Date(`${iso}T00:00:00Z`);
     return Number.isNaN(value.getTime()) ? String(iso ?? '') : value.toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
   }
 
-  function section(id, title, aside, ...content) {
-    return el('section', { 'aria-labelledby': id, id: `${id}-section` },
-      el('div', { class: 'head' }, el('h2', { id }, title), aside && el('p', null, aside)),
+  function section(id, title, cls, ...content) {
+    return el('section', { 'aria-labelledby': id, id: `${id}-section`, class: cls },
+      el('div', { class: 'head' }, el('h2', { id }, title)),
       content);
   }
 
   const empty = (message, phrase) =>
-    el('div', { class: 'empty' }, el('p', null, message), phrase && el('p', null, el('span', { class: 'say' }, phrase)));
+    el('div', { class: 'empty' }, el('p', null, message), phrase && el('p', { class: 'say' }, phrase));
 
-  /* Motion helpers. The final value is in the DOM first, so nothing depends on animation running. */
-
-  function ticker(value) {
-    const node = el('span', null, String(value));
-    if (!value || reducedMotion()) return node;
-    let finished = false;
-    const finish = () => { finished = true; node.textContent = String(value); };
-    let start;
-    const step = (now) => {
-      if (finished) return;
-      start ??= now;
-      const t = Math.min(1, (now - start) / 900);
-      node.textContent = String(Math.round(value * (1 - (1 - t) ** 4)));
-      if (t < 1) requestAnimationFrame(step); else finish();
-    };
-    requestAnimationFrame(step);
-    setTimeout(finish, 1200);
-    return node;
-  }
-
-  const toast = el('div', { class: 'toast', 'aria-hidden': 'true' });
+  const toast = el('div', { class: 'toast light', 'aria-hidden': 'true' });
   let toastTimer;
   function showToast(message) {
     clearTimeout(toastTimer);
-    toast.replaceChildren(icon('check'), message);
+    toast.replaceChildren(message);
     toast.classList.add('show');
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
   }
@@ -609,8 +332,8 @@
   function confetti(origin, area) {
     if (reducedMotion() || !Element.prototype.animate) return;
     const box = origin.getBoundingClientRect();
-    const colors = ['var(--lime)', 'var(--accent-mark)', 'var(--area)', 'var(--ink)'];
-    for (let i = 0; i < 36; i += 1) {
+    const colors = ['var(--tomato)', 'var(--sunflower)', 'var(--mint)', 'var(--pink)', 'var(--white)', 'var(--area)'];
+    for (let i = 0; i < 42; i += 1) {
       const bit = el('i', { class: 'bit', 'aria-hidden': 'true', 'data-area': area });
       bit.style.left = `${box.left + box.width / 2}px`;
       bit.style.top = `${box.top}px`;
@@ -629,101 +352,63 @@
     }
   }
 
-  /* Header */
+  /* Poster head: one sentence about the person, built only from logged data. */
 
-  function themeToggle() {
-    const root = document.documentElement;
-    const media = window.matchMedia('(prefers-color-scheme: light)');
-    const button = el('button', { type: 'button' });
-    const paint = () => {
-      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-      button.replaceChildren(icon(next === 'light' ? 'sun' : 'moon'), next === 'light' ? 'Light theme' : 'Dark theme');
-      document.querySelector('meta[name="theme-color"]').content = next === 'light' ? '#0e1020' : '#f7f4ec';
-    };
-    button.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-      try { localStorage.setItem('fhs-theme', root.dataset.theme); } catch { /* storage blocked */ }
-      paint();
-    });
-    media.addEventListener('change', () => {
-      let stored = null;
-      try { stored = localStorage.getItem('fhs-theme'); } catch { /* storage blocked */ }
-      if (stored) return;
-      root.dataset.theme = media.matches ? 'light' : 'dark';
-      paint();
-    });
-    paint();
-    return button;
+  function headline() {
+    if (totals.streakWeeks > 1) return `You showed up ${totals.streakWeeks} weeks running`;
+    if (totals.streakWeeks === 1) return `You showed up ${weeks.at(-1)?.sessions > 0 ? 'this' : 'last'} week`;
+    if (totals.sessions === 1) return 'You have shown up once';
+    if (totals.sessions > 1) return `You have shown up ${totals.sessions} times`;
+    return data.profile ? 'Your first session is still ahead' : 'Find something to show up for';
   }
 
   const isMet = (skill) => (skill.sessionsThisWeek || 0) >= (skill.weeklyTarget || 1);
+  const xpToGo = () => totals.xpForNextLevel - totals.xpIntoLevel;
 
-  function header() {
-    const share = el('button', { type: 'button' }, icon('download'), 'Share card');
-    const shareStatus = el('span', { class: 'mono muted', role: 'status' });
-    share.addEventListener('click', () => downloadCard(shareStatus));
-
-    const fill = el('span', { class: 'xp-fill' });
-    const percent = Math.max(0, Math.min(100, (totals.xpIntoLevel / totals.xpForNextLevel) * 100 || 0));
-    fill.style.width = `${percent}%`;
-
+  function weekLine() {
     const active = byStatus('active');
+    if (!active.length) return 'No active skills this week';
+    if (active.every(isMet)) return 'Every target for this week is done';
     const planned = active.reduce((sum, skill) => sum + (skill.weeklyTarget || 1), 0);
     const completed = active.reduce((sum, skill) => sum + Math.min(skill.sessionsThisWeek || 0, skill.weeklyTarget || 1), 0);
+    return `${completed} of ${planned} sessions done this week`;
+  }
 
-    const stat = (cls, value, label) =>
-      el('div', { class: `card stat ${cls}` },
-        el('dt', null, label),
-        el('dd', { class: 'num' }, ticker(value)));
+  function header() {
+    const share = el('button', { type: 'button' }, 'Share card');
+    const shareStatus = el('span', { role: 'status' });
+    share.addEventListener('click', () => downloadCard(shareStatus));
 
     document.getElementById('top').append(
-      el('div', { class: 'bar' },
-        el('div', { class: 'who' },
-          el('p', { class: 'who-name' }, data.nickname ? `${data.nickname}'s character sheet` : 'Character sheet'),
-          el('p', { class: 'mono muted' }, '$ find-human-skills --status')),
-        el('div', { class: 'tools' }, shareStatus, themeToggle(), share)),
-      el('div', { class: 'hero' },
-        el('div', { class: 'card level' },
-          el('div', { class: 'level-top' },
-            el('h1', null,
-              el('span', { class: 'sr' }, `Level ${totals.level}`),
-              el('span', { 'aria-hidden': 'true' }, 'Level ', ticker(totals.level))),
-            el('p', { class: 'num xp-total' },
-              el('span', { class: 'sr' }, `${totals.xp} XP total`),
-              el('span', { 'aria-hidden': 'true' }, ticker(totals.xp), ' XP total'))),
-          el('div', null,
-            el('div', {
-              class: 'xp-track',
-              role: 'progressbar',
-              'aria-label': 'Experience toward the next level',
-              'aria-valuemin': '0',
-              'aria-valuemax': String(totals.xpForNextLevel),
-              'aria-valuenow': String(totals.xpIntoLevel),
-            }, fill),
-            el('p', { class: 'xp-meta' },
-              el('span', null, `${totals.xpIntoLevel} / ${totals.xpForNextLevel} XP in level`),
-              el('span', null, el('strong', null, `${totals.xpForNextLevel - totals.xpIntoLevel} XP to go`), ` to Level ${totals.level + 1}`))),
-          el('div', { class: 'week' },
-            el('p', null, planned ? `${completed} of ${planned} sessions done this week` : 'No active skills this week'),
-            active.length > 0 && el('ul', { class: 'chips' }, [...active]
-              .sort((a, b) => Number(isMet(a)) - Number(isMet(b)))
-              .map((skill) => el('li', { 'data-area': skill.area },
-                el('a', { href: `#quest-${skill.id}` },
-                  icon(isMet(skill) ? 'check' : skill.area),
-                  el('span', null, skill.title),
-                  el('b', null, `${skill.sessionsThisWeek || 0}/${skill.weeklyTarget || 1}`),
-                  isMet(skill) && el('span', { class: 'sr' }, 'met'))))))),
-        el('dl', { style: 'display: contents' },
-          el('div', { class: 'card stat streak' },
-            el('div', { class: 'streak-main' },
-              icon('flame'),
-              el('div', null,
-                el('dt', null, 'week streak'),
-                el('dd', { class: 'num' }, ticker(totals.streakWeeks)))),
-            el('dd', { class: 'week-dots', role: 'img', 'aria-label': `${weeks.filter((w) => w.sessions > 0).length} of the last ${weeks.length} weeks had a session` },
-              weeks.map((week) => el('i', week.sessions > 0 ? { class: 'on', title: `Week of ${day(week.start)}` } : { title: `Week of ${day(week.start)}` })))),
-          stat('sessions', totals.sessions, totals.sessions === 1 ? 'session' : 'sessions'),
-          stat('active', totals.activeSkills, 'active skills'))));
+      el('div', { class: 'bar pad' },
+        el('span', null, 'find-human-skills'),
+        el('div', { class: 'tools' }, shareStatus, data.nickname && el('span', null, data.nickname), share)),
+      el('div', { class: 'hero pad' },
+        el('h1', null, headline()),
+        el('p', { class: 'lead' }, `Level ${totals.level}. ${xpToGo()} XP to level ${totals.level + 1}. ${weekLine()}.`)));
+  }
+
+  function totalsBand() {
+    const fill = el('span', { class: 'xp-fill' });
+    fill.style.width = `${Math.max(0, Math.min(100, (totals.xpIntoLevel / totals.xpForNextLevel) * 100 || 0))}%`;
+    const sum = (value, label) => el('li', null, el('b', null, String(value)), label);
+    const start = weeks.at(-1)?.start ?? data.today;
+    return el('div', { class: 'totals blue pad' },
+      el('ul', { class: 'sums' },
+        sum(totals.sessions, totals.sessions === 1 ? 'session' : 'sessions'),
+        sum(totals.xp, 'XP'),
+        sum(totals.activeSkills, totals.activeSkills === 1 ? 'active skill' : 'active skills'),
+        start && byStatus('active').length > 0 && el('li', { class: 'since' }, `week of ${day(start)}`)),
+      el('div', { class: 'xp' },
+        el('div', {
+          class: 'xp-track',
+          role: 'progressbar',
+          'aria-label': 'Experience toward the next level',
+          'aria-valuemin': '0',
+          'aria-valuemax': String(totals.xpForNextLevel),
+          'aria-valuenow': String(totals.xpIntoLevel),
+        }, fill),
+        el('p', null, `${totals.xpIntoLevel} / ${totals.xpForNextLevel} XP in level`)));
   }
 
   /* This week */
@@ -748,7 +433,7 @@
   function didIt(skill) {
     const message = `I did "${skill.title}" today`;
     const label = el('span', null, 'I did it');
-    const button = el('button', { type: 'button', class: 'btn-lime' }, icon('check'), label, el('span', { class: 'sr' }, `: ${skill.title}`));
+    const button = el('button', { type: 'button' }, label, el('span', { class: 'sr' }, `: ${skill.title}`));
     const status = el('p', { role: 'status' }, 'Copies log line. Paste to your agent to save.');
     const wrap = el('div', { class: 'act' }, button, status);
     let manual;
@@ -786,166 +471,78 @@
     try { host = new URL(skill.sourceUrl).hostname.replace(/^www\./, ''); } catch { /* keep full string */ }
     return [
       el('a', { href: skill.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, host),
-      skill.checkedAt && el('span', { class: 'muted' }, ` (${day(skill.checkedAt, { month: 'short', day: 'numeric' })})`),
+      skill.checkedAt && ` (${day(skill.checkedAt)})`,
     ];
-  }
-
-  function spotlight(card) {
-    card.addEventListener('pointermove', (event) => {
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${event.clientX - box.left}px`);
-      card.style.setProperty('--my', `${event.clientY - box.top}px`);
-    });
-    return card;
   }
 
   function entry(skill) {
     const target = skill.weeklyTarget || 1;
     const done = skill.sessionsThisWeek || 0;
-    const boxes = Array.from({ length: target }, (_, i) => el('i', i < done ? { class: 'on' } : null));
     const link = sourceLink(skill);
-    const facts = [
-      ['pin', skill.venue],
-      ['clock', skill.schedule],
-      ['tag', skill.cost],
-      ['link', link],
-    ].filter(([, value]) => value);
 
-    return spotlight(el('li', { class: 'card quest', id: `quest-${skill.id}`, 'data-area': skill.area },
-      el('div', { class: 'quest-head' },
-        el('span', { class: 'tag' }, icon(skill.area), areaLabel(skill.area)),
-        el('div', { class: 'target' },
-          el('span', { class: 'meter', 'aria-hidden': 'true' }, boxes),
-          done >= target
-            ? el('span', { class: 'done' }, icon('check'), `${done}/${target} met`)
-            : el('span', null, `${done}/${target} this week`))),
-      el('div', null,
-        el('h3', null, skill.title),
-        el('p', { class: 'sub' },
-          `${plural(skill.sessionsTotal || 0, 'session')} total`,
+    return el('li', { class: 'quest light', id: `quest-${skill.id}`, 'data-area': skill.area },
+      el('h3', null, skill.title),
+      el('div', { class: 'when' },
+        el('p', null, skill.schedule),
+        el('p', null, skill.venue),
+        el('p', null, skill.cost),
+        el('p', null, link)),
+      el('div', { class: 'about' },
+        skill.firstStep && el('p', null, el('b', null, 'First step: '), skill.firstStep),
+        skill.why && el('p', null, skill.why),
+        el('p', { class: 'meta' },
+          `${areaLabel(skill.area)}, ${plural(skill.sessionsTotal || 0, 'session')} total`,
           skill.lastLog && `, last ${day(skill.lastLog)}`)),
-      skill.firstStep && el('p', { class: 'first-step' }, el('b', null, 'First step'), skill.firstStep),
-      skill.why && el('p', { class: 'muted' }, skill.why),
-      facts.length > 0 && el('div', { class: 'facts' },
-        facts.map(([ic, value]) => el('span', { class: 'fact' }, icon(ic), el('span', null, value)))),
-      didIt(skill)));
+      el('p', { class: 'count' }, `${done} of ${target}`, el('span', { class: 'sr' }, isMet(skill) ? ' this week, target met' : ' this week')),
+      didIt(skill));
   }
 
   function thisWeek() {
     const active = byStatus('active');
     let body;
-    if (active.length) body = el('ul', { class: 'quests' }, active.map(entry));
-    else if (!data.profile) body = empty('No profile yet. Your agent asks a few questions first, then suggests things to try. Say this to it:', 'Help me find a hobby');
-    else if (byStatus('suggested').length) body = empty('Nothing is active yet. Pick one from "Maybe later" below and tell your agent:', `I want to start "${byStatus('suggested')[0].title}"`);
-    else if (!skills.length) body = empty('Your profile is saved and no skills are installed yet. Say this to your agent:', 'Suggest something for me to try this week');
-    else body = empty('Nothing is active right now. Say this to your agent:', 'Suggest something new for me to try');
-    return section('week', 'This week', active.length ? `week of ${day(weeks.at(-1)?.start ?? data.today)}` : null, body);
+    if (active.length) {
+      body = el('ul', { class: `quests${active.length === 1 ? ' solo' : active.length <= 4 ? ' row' : ''}` }, active.map(entry));
+      // Rows of up to four; five and six read better in threes. Leftover blocks stretch to fill the row.
+      body.style.setProperty('--wide', String(active.length <= 4 ? active.length : active.length <= 6 ? 3 : 4));
+    } else {
+      if (!data.profile) body = empty('No profile yet. Your agent asks a few questions first, then suggests things to try. Say this to it:', 'Help me find a hobby');
+      else if (byStatus('suggested').length) body = empty('Nothing is active yet. Pick one from "Maybe later" below and tell your agent:', `I want to start "${byStatus('suggested')[0].title}"`);
+      else if (!skills.length) body = empty('Your profile is saved and no skills are installed yet. Say this to your agent:', 'Suggest something for me to try this week');
+      else body = empty('Nothing is active right now. Say this to your agent:', 'Suggest something new for me to try');
+      body.classList.add('band', 'pad', 'light', 'sun');
+    }
+    return el('section', { 'aria-labelledby': 'week', id: 'week-section' }, el('h2', { id: 'week', class: 'sr' }, 'This week'), body);
   }
 
-  /* 8-area radar + skill tree */
-
-  // Zero sits on an inner ring, not the centre, so empty areas do not collapse the shape into spikes.
-  const onRadar = (share) => 0.2 + 0.8 * Math.max(0, Math.min(1, share));
-
-  function radarSvg(areaList) {
-    const cx = 250;
-    const cy = 220;
-    const rMax = 150;
-    const count = areaList.length || 8;
-    const topXp = Math.max(1, ...areaList.map((a) => a.xp));
-    const angle = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
-    const pt = (i, ratio, extra = 0) => [
-      cx + (rMax * ratio + extra) * Math.cos(angle(i)),
-      cy + (rMax * ratio + extra) * Math.sin(angle(i)),
-    ];
-    const xy = (point) => point.map((n) => n.toFixed(1)).join(',');
-    const polyPoints = (ratios) => ratios.map((r, i) => xy(pt(i, r))).join(' ');
-
-    const rings = [0.2, 0.4, 0.6, 0.8, 1].map((ratio) =>
-      svgEl('polygon', { points: polyPoints(Array(count).fill(ratio)), fill: 'none', stroke: 'var(--line)', 'stroke-width': '1.25' }));
-    const spokes = areaList.map((_, i) => {
-      const [x2, y2] = pt(i, 1);
-      return svgEl('line', { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'var(--line)', 'stroke-width': '1.25' });
-    });
-    // Outer dial: one coloured arc per area, so each axis reads by colour as well as by name.
-    const dial = areaList.map((a, i) => {
-      const at = (offset) => {
-        const theta = angle(i) + offset * (Math.PI / count);
-        return xy([cx + (rMax + 10) * Math.cos(theta), cy + (rMax + 10) * Math.sin(theta)]);
-      };
-      return svgEl('path', {
-        d: `M${at(-0.86)} A${rMax + 10} ${rMax + 10} 0 0 1 ${at(0.86)}`,
-        fill: 'none', stroke: 'var(--area)', 'stroke-width': '5', 'stroke-linecap': 'round', 'data-area': a.id,
-      });
-    });
-
-    const selfRatios = areaList.map((a) => onRadar((a.rating || 0) / 5));
-    const xpRatios = areaList.map((a) => onRadar(a.xp / topXp));
-
-    const shape = svgEl('g', { class: 'shape' },
-      svgEl('polygon', { points: polyPoints(xpRatios), fill: 'var(--radar-fill)', stroke: 'var(--accent-mark)', 'stroke-width': '3', 'stroke-linejoin': 'round' }),
-      svgEl('polygon', { points: polyPoints(selfRatios), fill: 'none', stroke: 'var(--ink)', 'stroke-width': '2', 'stroke-dasharray': '6 5', 'stroke-linejoin': 'round' }),
-      areaList.map((a, i) => {
-        if (!a.xp) return null;
-        const [x, y] = pt(i, xpRatios[i]);
-        return svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: '6', fill: 'var(--area)', stroke: 'var(--surface)', 'stroke-width': '2.5', 'data-area': a.id },
-          svgEl('title', null, `${a.label}: ${a.xp} XP`));
-      }));
-
-    const labels = areaList.map((a, i) => {
-      const [lx, ly] = pt(i, 1, 28);
-      const cos = Math.cos(angle(i));
-      const sin = Math.sin(angle(i));
-      const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
-      const lines = Math.abs(cos) > 0.2 ? a.label.split(' ').length : 1;
-      const dy = sin > 0.9 ? 14 : sin < -0.9 ? -20 : sin < 0 ? -2 - (lines - 1) * 18 : -2;
-      const text = (value, offset, cls) => svgEl('text', { x: lx.toFixed(1), y: (ly + dy + offset).toFixed(1), 'text-anchor': anchor, class: cls }, value);
-      // "Giving back" is stacked so it never leaves the frame.
-      const words = Math.abs(cos) > 0.2 ? a.label.split(' ') : [a.label];
-      return svgEl('g', { 'data-area': a.id },
-        words.map((word, line) => text(word, line * 18, '')),
-        text(`${a.xp} XP`, words.length * 18, 'val'));
-    });
-
-    const summary = areaList.map((a) => `${a.label}: ${a.xp} XP, self-rating ${a.rating} out of 5`).join('; ');
-    return el('div', { class: 'card radar-pane' },
-      svgEl('svg', { class: 'radar', viewBox: '0 0 500 450', role: 'img', 'aria-label': `Skill area radar chart. ${summary}` },
-        rings, spokes, dial, shape, labels),
-      el('p', { class: 'legend', 'aria-hidden': 'true' },
-        el('span', null, el('i', { class: 'key-xp' }), topXp > 1 ? `earned XP (edge = ${topXp} XP)` : 'earned XP'),
-        el('span', null, el('i', { class: 'key-self' }), 'self-rating (edge = 5 of 5)')));
-  }
+  /* Eight life areas: bar length is earned XP, the white line under it is the self-rating. */
 
   function tree() {
     const top = Math.max(1, ...areas.map((a) => a.xp));
-    const marks = { active: ['+', 'installed'], done: ['+', 'installed'], suggested: ['?', 'pending'], paused: ['~', 'pending'] };
+    const statusNote = { active: '', done: ' (done)', suggested: ' (suggested)', paused: ' (paused)' };
     const rows = areas.map((area) => {
-      const barFill = el('span');
-      barFill.style.width = `${(area.xp / top) * 100}%`;
-      const leaves = skills
-        .filter((skill) => skill.area === area.id && marks[skill.status])
-        .map((skill) => {
-          const [mark, kind] = marks[skill.status];
-          return el('li', { class: `leaf mono ${kind}`, title: `${skill.title} (${skill.status})` },
-            el('span', { 'aria-hidden': 'true' }, `${mark} `), skill.id, el('span', { class: 'sr' }, `, ${skill.status}`));
-        });
-      return el('li', { class: 'card area', 'data-area': area.id },
-        el('div', { class: 'area-title' },
-          icon(area.id),
-          el('h3', null, area.label),
-          el('span', { class: 'area-xp num' }, `${area.xp} XP`)),
-        el('div', { class: 'area-bar', 'aria-hidden': 'true' }, barFill),
-        el('div', { class: 'rating' },
-          el('span', { class: 'pips', 'aria-hidden': 'true' },
-            Array.from({ length: 5 }, (_, i) => el('i', i < area.rating ? { class: 'on' } : null))),
-          el('span', null, area.rating ? `self-rated ${area.rating} of 5` : 'unrated')),
-        leaves.length ? el('ul', { class: 'leaves' }, leaves) : el('p', { class: 'muted' }, 'nothing installed'));
+      const fill = el('div', { class: 'fill' }, el('h3', null, area.label));
+      fill.style.setProperty('--share', String(area.xp / top));
+      const self = el('div', { class: 'self', 'aria-hidden': 'true' });
+      self.style.setProperty('--share', String(Math.min(5, area.rating || 0) / 5));
+      const own = skills
+        .filter((skill) => skill.area === area.id && skill.status in statusNote)
+        .map((skill) => `${skill.title}${statusNote[skill.status]}`);
+      return el('li', { class: 'area', 'data-area': area.id },
+        el('div', { class: 'plot' }, fill, el('p', null, `${area.xp} XP`)),
+        area.rating > 0 && self,
+        el('p', { class: 'note' },
+          area.rating ? `Self-rated ${area.rating} of 5. ` : 'Unrated. ',
+          own.length ? own.join(', ') : 'Nothing installed'));
     });
 
+    const heading = (title) => el('div', { class: 'head pad' }, el('h2', { id: 'tree' }, title));
     const body = areas.length
-      ? el('div', { class: 'tree-grid' }, radarSvg(areas), el('ul', { class: 'areas' }, rows))
-      : empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard');
-    return section('tree', 'Human skill tree', areas.length ? `${data.nickname || 'you'}@level-${totals.level}, 8 life areas, self-rating vs earned XP` : null, body);
+      ? [
+        el('p', { class: 'legend pad' }, `Colour bar: earned XP${areas.some((a) => a.xp) ? ` (full width = ${top} XP)` : ''}. White line: self-rating (full width = 5 of 5).`),
+        el('ul', { class: 'areas' }, rows),
+      ]
+      : el('div', { class: 'pad' }, empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard'));
+    return el('section', { 'aria-labelledby': 'tree', id: 'tree-section', class: 'areas-band band blue' }, heading('Human skill tree'), body);
   }
 
   /* Achievements: every one is computed from logged data, nothing is stored or invented. */
@@ -956,24 +553,22 @@
     const touched = areas.filter((area) => area.xp > 0).length;
     const targets = byStatus('active').filter((skill) => (skill.sessionsThisWeek || 0) >= (skill.weeklyTarget || 1)).length;
     const list = [
-      ['star', 'First session', totals.sessions, 1, 'Log 1 session'],
-      ['target', 'Target hit', targets, 1, 'Meet one weekly target'],
-      ['activity', '10 sessions', totals.sessions, 10, 'Log 10 sessions'],
-      ['flame', '4-week streak', longest, 4, 'Log a session 4 weeks in a row'],
-      ['clock', '10 hours', Math.floor(totals.minutes / 60), 10, 'Log 10 hours of sessions'],
-      ['grid', '5 areas touched', touched, 5, 'Log sessions in 5 different areas'],
-      ['trophy', '50 sessions', totals.sessions, 50, 'Log 50 sessions'],
-      ['box', 'All 8 areas', touched, 8, 'Log sessions in all 8 areas'],
-    ].map(([ic, name, value, goal, how]) => ({ ic, name, value: Math.min(value, goal), goal, how, earned: value >= goal }));
+      ['First session', totals.sessions, 1, 'Log 1 session'],
+      ['Target hit', targets, 1, 'Meet one weekly target'],
+      ['10 sessions', totals.sessions, 10, 'Log 10 sessions'],
+      ['4-week streak', longest, 4, 'Log a session 4 weeks in a row'],
+      ['10 hours', Math.floor(totals.minutes / 60), 10, 'Log 10 hours of sessions'],
+      ['5 areas touched', touched, 5, 'Log sessions in 5 different areas'],
+      ['50 sessions', totals.sessions, 50, 'Log 50 sessions'],
+      ['All 8 areas', touched, 8, 'Log sessions in all 8 areas'],
+    ].map(([name, value, goal, how]) => ({ name, value: Math.min(value, goal), goal, how, earned: value >= goal }));
     list.sort((a, b) => Number(b.earned) - Number(a.earned));
 
-    return section('badges', 'Achievements', `${list.filter((b) => b.earned).length} of ${list.length} unlocked`,
+    return section('badges', 'Achievements', 'band pad light mint',
       el('ul', { class: 'badges' }, list.map((badge) =>
-        el('li', { class: `card badge${badge.earned ? '' : ' locked'}` },
-          el('span', { class: 'medal', 'aria-hidden': 'true' }, icon(badge.earned ? badge.ic : 'lock')),
-          el('div', null,
-            el('h3', null, badge.name),
-            el('p', null, badge.earned ? 'Unlocked' : `${badge.how} (${badge.value} of ${badge.goal})`))))));
+        el('li', { class: `badge${badge.earned ? '' : ' locked'}` },
+          el('h3', null, badge.name),
+          el('p', null, badge.earned ? 'Unlocked' : `${badge.how} (${badge.value} of ${badge.goal})`)))));
   }
 
   /* Backlog with interactive filter tabs */
@@ -985,24 +580,24 @@
     if (!groups.length) return null;
 
     const cards = groups.map(([status, label, list]) =>
-      el('div', { class: `card group-card ${status}`, 'data-group': status },
+      el('div', { class: `group ${status}`, 'data-group': status },
         el('h3', null, `${label} (${list.length})`),
         el('ul', null, list.map((skill) =>
           el('li', null,
             el('p', { class: 'name' }, skill.title),
-            el('p', { class: 'meta', 'data-area': skill.area },
-              el('b', null, areaLabel(skill.area)),
+            el('p', { class: 'meta' },
+              areaLabel(skill.area),
               skill.cost && `, ${skill.cost}`,
               skill.sessionsTotal > 0 && `, ${plural(skill.sessionsTotal, 'session')}`),
-            status === 'suggested' && skill.firstStep && el('p', { class: 'muted' }, `First step: ${skill.firstStep}`),
-            skill.statusReason && el('p', { class: 'muted' }, `Reason: ${skill.statusReason}`),
-            status === 'suggested' && sourceLink(skill) && el('p', { class: 'mono' }, sourceLink(skill)))))));
+            status === 'suggested' && skill.firstStep && el('p', null, `First step: ${skill.firstStep}`),
+            skill.statusReason && el('p', null, `Reason: ${skill.statusReason}`),
+            status === 'suggested' && sourceLink(skill) && el('p', null, sourceLink(skill)))))));
 
     let filterBar = null;
     if (groups.length > 1) {
       const options = [['all', `All (${groups.reduce((s, [, , l]) => s + l.length, 0)})`], ...groups.map(([st, lb, l]) => [st, `${lb} (${l.length})`])];
       const buttons = options.map(([key, text], idx) => {
-        const btn = el('button', { type: 'button', class: 'tab', 'aria-pressed': idx === 0 ? 'true' : 'false' }, text);
+        const btn = el('button', { type: 'button', 'aria-pressed': idx === 0 ? 'true' : 'false' }, text);
         btn.addEventListener('click', () => {
           buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
           cards.forEach((c) => { c.hidden = key !== 'all' && c.getAttribute('data-group') !== key; });
@@ -1012,7 +607,8 @@
       filterBar = el('div', { class: 'tabs', role: 'group', 'aria-label': 'Filter backlog status' }, buttons);
     }
 
-    return section('backlog', 'Not this week', 'to change one, tell your agent its name',
+    return section('backlog', 'Not this week', 'band pad light rose',
+      el('p', { class: 'hint' }, 'to change one, tell your agent its name'),
       filterBar,
       el('div', { class: 'groups' }, cards));
   }
@@ -1023,7 +619,7 @@
     if (!days.length) return null;
     const total = days.reduce((sum, item) => sum + item.sessions, 0);
     const active = days.filter((item) => item.sessions > 0).length;
-    return el('div', { class: 'card heat-card' },
+    return el('div', null,
       el('div', { class: 'heat-wrap' },
         el('div', { class: 'heat-days', 'aria-hidden': 'true' },
           ['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((name) => el('span', null, name || ' '))),
@@ -1043,18 +639,18 @@
   function activity() {
     if (!totals.sessions) {
       const first = byStatus('active')[0] || byStatus('suggested')[0];
-      return section('activity', 'Last 12 weeks', null,
+      return section('activity', 'Last 12 weeks', 'band pad light sun',
         empty('No sessions logged yet. After you do something, tell your agent:', first ? `I did "${first.title}" today` : 'I went for a 20 minute walk today'));
     }
     const top = Math.max(1, ...weeks.map((week) => week.sessions));
     const bars = weeks.map((week, i) => {
       const bar = el('i');
-      bar.style.height = `${(week.sessions / top) * 82}%`;
+      bar.style.height = `${(week.sessions / top) * 84}%`;
       const current = i === weeks.length - 1;
       return el('li', null,
         el('span', { class: 'sr' }, `Week of ${day(week.start)}: ${plural(week.sessions, 'session')}, ${plural(week.minutes, 'minute')}`),
-        el('span', { class: 'column', 'aria-hidden': 'true' }, week.sessions > 0 && el('span', { class: 'mono' }, String(week.sessions)), bar),
-        el('span', { class: 'tick mono', 'aria-hidden': 'true' }, current ? 'now' : (weeks.length - 1 - i) % 3 === 0 && day(week.start)));
+        el('span', { class: 'column', 'aria-hidden': 'true' }, week.sessions > 0 && el('span', null, String(week.sessions)), bar),
+        el('span', { class: 'tick', 'aria-hidden': 'true' }, current ? 'now' : (weeks.length - 1 - i) % 3 === 0 && day(week.start)));
     });
     const log = recent.map((item) =>
       el('li', null,
@@ -1062,15 +658,18 @@
         el('div', null,
           el('p', { class: 'title' }, item.title),
           (item.minutes || item.mood) && el('p', null,
-            [item.minutes && `${item.minutes} min`, item.mood && `mood ${item.mood}/5`].filter(Boolean).join(', ')),
-          item.note && el('p', null, el('em', null, item.note)))));
+            [item.minutes && `${item.minutes} min`, item.mood && `mood ${item.mood}/5`].filter(Boolean).join(', '))),
+        item.note && el('p', { class: 'note' }, item.note)));
 
-    return section('activity', 'Last 12 weeks', `${plural(totals.sessions, 'session')}, ${plural(totals.minutes, 'minute')} all time`,
-      el('div', { class: 'activity' },
+    return el('section', { 'aria-labelledby': 'activity', id: 'activity-section' },
+      el('div', { class: 'band pad light sun' },
+        el('div', { class: 'head' },
+          el('h2', { id: 'activity' }, 'Last 12 weeks'),
+          el('p', null, `${plural(totals.sessions, 'session')}, ${plural(totals.minutes, 'minute')} all time`)),
         el('div', { class: 'charts' },
           heatmap(),
-          el('div', { class: 'card chart-card' }, el('ol', { class: 'chart', 'aria-label': 'Sessions per week' }, bars))),
-        el('div', { class: 'card log-card' }, el('h3', null, 'Recent log'), el('ul', { class: 'log' }, log))));
+          el('ol', { class: 'chart', 'aria-label': 'Sessions per week' }, bars))),
+      log.length > 0 && el('div', { class: 'log-band band pad blue' }, el('h3', null, 'Recent log'), el('ul', { class: 'log' }, log)));
   }
 
   /* Share card: only level, XP, streak, skill ids and area XP/ratings. Never city, venue, schedule, URL or notes. */
@@ -1080,133 +679,88 @@
     canvas.width = 1200;
     canvas.height = 630;
     const ctx = canvas.getContext('2d');
-    const display = '"Avenir Next Condensed", Bahnschrift, "Roboto Condensed", "Arial Narrow", sans-serif';
-    const mono = 'ui-monospace, Menlo, Consolas, monospace';
-    const bg = '#0e1020';
-    const surface = '#161a30';
-    const ink = '#f2f3fb';
-    const muted = '#a9aecb';
-    const border = '#2b3154';
-    const lime = '#c6f432';
-    const hue = { body: '#ff8f5c', mind: '#6ec1ff', craft: '#ffcb45', art: '#ff85cf', people: '#b9a1ff', nature: '#4fd98c', work: '#3fd6d0', give: '#ff7285' };
-
-    const write = (text, x, y, font, color = ink, max = Infinity, align = 'left') => {
+    const css = getComputedStyle(document.documentElement);
+    const token = (name) => css.getPropertyValue(name).trim();
+    const ink = token('--ink');
+    const white = token('--white');
+    const hue = { body: '--tomato', mind: '--sky', craft: '--sunflower', art: '--pink', people: '--mint', nature: '--leaf', work: '--manila', give: '--tangerine' };
+    const color = (area) => token(hue[area] || '--white');
+    const display = (size) => `400 ${size}px "FHS Display", "Arial Black", sans-serif`;
+    const text = (size, weight = 500) => `${weight} ${size}px "FHS Text", "Helvetica Neue", sans-serif`;
+    const rect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); };
+    const write = (value, x, y, font, fill = white) => {
       ctx.font = font;
-      ctx.fillStyle = color;
-      ctx.textAlign = align;
-      let value = String(text);
-      if (ctx.measureText(value).width > max) {
-        while (value && ctx.measureText(`${value}...`).width > max) value = value.slice(0, -1);
-        value += '...';
-      }
+      ctx.fillStyle = fill;
       ctx.fillText(value, x, y);
-      ctx.textAlign = 'left';
     };
-    const rrect = (x, y, w, h, r, fill, stroke) => {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    // Greedy wrap on spaces and hyphens, breaking inside a word only when it cannot fit on its own line.
+    const wrap = (value, max) => {
+      const lines = [''];
+      for (const part of String(value).split(/(?<=[ -])/)) {
+        if (ctx.measureText((lines.at(-1) + part).trimEnd()).width <= max) { lines[lines.length - 1] += part; continue; }
+        if (lines.at(-1)) lines.push('');
+        for (const char of part) {
+          if (ctx.measureText(lines.at(-1) + char).width > max && char !== ' ') lines.push('');
+          lines[lines.length - 1] += char;
+        }
+      }
+      return lines.map((line) => line.trimEnd());
     };
 
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 630);
-    rrect(32, 32, 544, 566, 28, surface, lime);
-    rrect(592, 32, 576, 566, 28, surface, border);
+    rect(0, 0, 1200, 630, token('--cobalt'));
+    write('find-human-skills', 48, 54, text(22, 800));
 
-    write('$ find-human-skills --status', 68, 84, `700 18px ${mono}`, muted);
-    write(`Level ${totals.level}`, 64, 212, `800 132px ${display}`, ink, 480);
-
-    rrect(68, 240, 472, 26, 8, border);
-    const ratio = Math.min(1, totals.xpIntoLevel / totals.xpForNextLevel || 0);
-    if (ratio > 0) rrect(68, 240, Math.max(16, 472 * ratio), 26, 8, lime);
-
-    write(`${totals.xp} XP`, 68, 312, `800 34px ${display}`, lime, 220);
-    write(`${totals.streakWeeks} week streak`, 540, 312, `800 34px ${display}`, ink, 260, 'right');
+    let size = 84;
+    let lines;
+    do {
+      ctx.font = display(size);
+      lines = wrap(headline(), 1104);
+      size -= 4;
+    } while (lines.length > 2 && size > 40);
+    size += 4;
+    // Narrow the measure while the line count holds, so the last line is not left short.
+    let measure = 1104;
+    const count = lines.length;
+    while (measure > 400 && wrap(headline(), measure - 24).length === count) measure -= 24;
+    lines = wrap(headline(), measure);
+    lines.forEach((line, i) => write(line, 46, 142 + i * size * 1.05, display(size)));
+    write(`Level ${totals.level}. ${totals.xp} XP. ${totals.streakWeeks} week streak.`, 48, 280, text(28));
 
     const installed = skills.filter((skill) => ['active', 'done'].includes(skill.status));
-    const shown = installed.slice(0, installed.length > 5 ? 4 : 5);
-    shown.forEach((skill, i) => write(`+ ${skill.id}@${skill.sessionsTotal || 0}`, 68, 372 + i * 34, `20px ${mono}`, ink, 472));
-    if (installed.length > shown.length) write(`and ${installed.length - shown.length} more`, 68, 372 + shown.length * 34, `20px ${mono}`, muted);
-    write(`added ${plural(installed.length, 'skill')}, 0 vulnerabilities`, 68, 564, `700 18px ${mono}`, lime, 472);
-
-    write('Human skill tree', 628, 92, `800 40px ${display}`, ink);
-    const cx = 880;
-    const cy = 350;
-    const rMax = 160;
-    const count = areas.length || 8;
-    const topXp = Math.max(1, ...areas.map((a) => a.xp));
-    const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
-    const pt = (i, r, extra = 0) => [cx + (rMax * r + extra) * Math.cos(ang(i)), cy + (rMax * r + extra) * Math.sin(ang(i))];
-
-    [0.25, 0.5, 0.75, 1].forEach((r) => {
-      ctx.beginPath();
-      for (let i = 0; i < count; i += 1) {
-        const [x, y] = pt(i, r);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.strokeStyle = border;
-      ctx.lineWidth = r === 1 ? 2 : 1;
-      ctx.stroke();
+    const shown = installed.slice(0, installed.length > 4 ? 3 : 4).map((skill) => ({
+      name: skill.id, sub: plural(skill.sessionsTotal || 0, 'session'), fill: color(skill.area),
+    }));
+    if (installed.length > shown.length) shown.push({ name: `and ${installed.length - shown.length} more`, sub: '', fill: white });
+    const width = 1200 / (shown.length || 1);
+    shown.forEach((block, i) => {
+      rect(i * width, 308, width - (i < shown.length - 1 ? 4 : 0), 150, block.fill);
+      ctx.font = display(26);
+      const name = wrap(block.name, width - 56);
+      if (name.length > 2) name.splice(1, name.length, `${name[1].slice(0, -1)}...`);
+      name.forEach((line, n) => write(line, i * width + 28, 350 + n * 32, display(26), ink));
+      write(block.sub, i * width + 28, 434, text(20, 800), ink);
     });
-    for (let i = 0; i < count; i += 1) {
-      const [x, y] = pt(i, 1);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(x, y);
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
 
-    if (areas.length) {
-      ctx.beginPath();
-      areas.forEach((a, i) => {
-        const [x, y] = pt(i, onRadar((a.rating || 0) / 5));
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.closePath();
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      areas.forEach((a, i) => {
-        const [x, y] = pt(i, onRadar(a.xp / topXp));
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(198, 244, 50, 0.2)';
-      ctx.fill();
-      ctx.strokeStyle = lime;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      areas.forEach((a, i) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, rMax + 10, ang(i) - (0.86 * Math.PI) / count, ang(i) + (0.86 * Math.PI) / count);
-        ctx.strokeStyle = hue[a.id] || lime;
-        ctx.lineWidth = 5;
-        ctx.stroke();
-        const [lx, ly] = pt(i, 1, 28);
-        const cos = Math.cos(ang(i));
-        const sin = Math.sin(ang(i));
-        const align = Math.abs(cos) < 0.2 ? 'center' : cos > 0 ? 'left' : 'right';
-        const dy = sin > 0.9 ? 14 : sin < -0.9 ? -16 : 0;
-        write(a.label, lx, ly + dy, `700 19px ${display}`, hue[a.id] || ink, 100, align);
-        write(`${a.xp} XP`, lx, ly + dy + 18, `16px ${display}`, muted, 100, align);
-      });
-    }
+    const top = Math.max(1, ...areas.map((a) => a.xp));
+    const step = 1104 / (areas.length || 1);
+    areas.forEach((area, i) => {
+      const x = 48 + i * step;
+      const height = 8 + (area.xp / top) * 56;
+      rect(x, 544 - height, step - 14, height, color(area.id));
+      write(area.label, x, 570, text(18, 800));
+      write(`${area.xp} XP`, x, 593, text(17));
+      write(area.rating ? `self ${area.rating} of 5` : 'unrated', x, 615, text(17));
+    });
     return canvas;
   }
 
-  function downloadCard(status) {
+  async function downloadCard(status) {
     status.textContent = 'Drawing your card...';
     const fail = () => { status.textContent = 'Could not create the image. Ask your agent for your card instead.'; };
     try {
+      // Canvas does not wait for web fonts by itself; a failed load falls back to system faces.
+      await Promise.all(['400 40px "FHS Display"', '500 20px "FHS Text"', '800 20px "FHS Text"']
+        .map((font) => document.fonts.load(font).catch(() => [])));
       drawCard().toBlob((blob) => {
         if (!blob) return fail();
         const url = URL.createObjectURL(blob);
@@ -1223,7 +777,7 @@
   }
 
   header();
-  document.getElementById('main').append(...[thisWeek(), tree(), activity(), achievements(), backlog()].filter(Boolean));
+  document.getElementById('main').append(...[thisWeek(), (data.profile || totals.sessions > 0) && totalsBand(), tree(), activity(), achievements(), backlog()].filter(Boolean));
   document.body.append(toast);
 })();
 </script>
