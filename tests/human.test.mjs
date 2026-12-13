@@ -55,7 +55,7 @@ test('profile requires the essentials and rejects unknown fields', () => {
 test('every interview round fits the selection tool limits and the profile schema', () => {
   const doc = readFileSync(new URL('../skills/find-human-skills/references/interview.md', import.meta.url), 'utf8');
   const rounds = [...doc.matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => JSON.parse(match[1]).questions);
-  assert.equal(rounds.length, 8);
+  assert.equal(rounds.length, 9);
   for (const questions of rounds) {
     assert.ok(questions.length <= 4);
     for (const { header, options, multiSelect } of questions) {
@@ -70,7 +70,7 @@ test('every interview round fits the selection tool limits and the profile schem
 });
 
 test('profile keeps the detailed answers', () => {
-  const detail = { blockers: ['Going alone'], structure: 'Fixed weekly class', dream: 'sail' };
+  const detail = { blockers: ['Going alone'], structure: 'Fixed weekly class', dream: 'sail', learningMode: 'Online', onlineStyle: ['Self-paced courses'] };
   assert.deepEqual(parsed('profile', { ...PROFILE, ...detail }).saved.blockers, ['Going alone']);
   assert.equal(parsed('status').profile.dream, 'sail');
 });

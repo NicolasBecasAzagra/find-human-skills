@@ -54,7 +54,7 @@ Type `/find-human-skills` (as a plugin: `/find-human-skills:find-human-skills`),
 ## How it picks
 
 1. **Diagnose** the gaps between the eight human skill areas and your goals.
-2. **Search** councils, libraries, clubs, adult education, volunteering and free recurring events.
+2. **Search** councils, libraries, clubs, adult education, volunteering, free recurring events and online courses and communities.
 3. **Verify** each named place by opening its page. No link, no name.
 4. **Score** on goal fit, enjoyment, friction, budget, people and room to grow.
 5. **Balance**: one easy win, one stretch, one connector, one free side quest.

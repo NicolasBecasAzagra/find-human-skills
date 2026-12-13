@@ -43,6 +43,22 @@ Search in the local language and in the user's language. Go past the first page 
 
 Look for at least one free option before proposing a paid one. Do not scrape sites that forbid automated access.
 
+### Online
+
+Plenty of skills can be learned from home. Search these too, unless `learningMode` is "In person":
+
+| Channel | Query idea |
+|---|---|
+| Free courses | `<topic> free course beginners` (Khan Academy, freeCodeCamp, university courses free to audit on Coursera or edX) |
+| Public library | `<city> library online courses OR e-learning free with card` |
+| Live classes | `<topic> live online class beginners <language>` |
+| Communities and challenges | `<topic> online community beginners OR 30 day challenge` |
+| Video plus practice | `<topic> beginner series` then a way to practise with feedback |
+
+Check the same things as for a place, plus: what is really free (auditing is often free, certificates often are not), whether it has a fixed start date, and whether any person gives feedback. Save it as `kind: "online"` with its `sourceUrl`.
+
+Follow `learningMode`: "Online" means all picks can be online; "A mix" or "Whatever works best" means choose per skill. When a goal is meeting people and the user did not ask for online only, keep the **connector** in person or live. A good pairing is to learn online and practise with people locally.
+
 ## 3. Verify
 
 For every specific place, open its page and check:

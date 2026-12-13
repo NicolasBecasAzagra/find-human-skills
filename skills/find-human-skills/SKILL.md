@@ -1,6 +1,6 @@
 ---
 name: find-human-skills
-description: Helps a person (not the agent) find and grow real-life skills. Interviews them, searches the web for verified classes, clubs, hobbies, volunteering and activities that fit their city, time and budget, builds a 30-day plan and tracks progress in a local dashboard. Use when the user asks for a hobby, something to do, a class to join, how to meet people, how to improve as a person, to log an activity, or to see their human skills dashboard.
+description: Helps a person (not the agent) find and grow real-life skills. Interviews them, searches the web for verified classes, online courses, clubs, hobbies, volunteering and activities that fit their city, time and budget, builds a 30-day plan and tracks progress in a local dashboard. Use when the user asks for a hobby, something to do, a class to join, how to meet people, how to improve as a person, to log an activity, or to see their human skills dashboard.
 argument-hint: "[quick | log | review | dashboard | card | forget]"
 license: MIT
 compatibility: Requires Node.js 18 or newer. Web search is needed to recommend specific places.
@@ -59,7 +59,7 @@ Run `status` first, then:
 
 ## 1. Interview
 
-Follow [references/interview.md](references/interview.md). Eight short rounds of tap-to-select questions (use `AskUserQuestion` when you have it), so the user barely types. Be thorough: the profile is what makes the picks good. `quick` mode asks only the essentials. Save with `profile`.
+Follow [references/interview.md](references/interview.md). Nine short rounds of tap-to-select questions (use `AskUserQuestion` when you have it), so the user barely types. Be thorough: the profile is what makes the picks good. `quick` mode asks only the essentials. Save with `profile`.
 
 ## 2. Recommend
 

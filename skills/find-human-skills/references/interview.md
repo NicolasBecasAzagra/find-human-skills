@@ -6,7 +6,7 @@ A questionnaire the user answers by **selecting**, not typing.
 
 - **If you have a selection tool** (`AskUserQuestion` in Claude Code), call it once per round with the JSON below, translated into the user's language. `multiSelect: true` means they can tick several. The tool adds "Other" for free text.
 - **If you do not**, print the round as numbered options and let them answer like `1b, 2ac, 3d, 4a`.
-- Before each round write one line with the progress: `Round 3 of 8: what you want`.
+- Before each round write one line with the progress: `Round 3 of 9: what you want`.
 - Skip any question the user has already answered. If they say "enough", stop, save and recommend.
 - Never comment on or judge an answer. One short reaction every couple of rounds is plenty.
 
@@ -22,8 +22,8 @@ If the age answer is "Under 18" (or any answer shows they are a minor), ask thei
 
 | Mode | Rounds |
 |---|---|
-| `quick` | 2 and 3, plus the age question from round 1 |
-| full (default) | 1 to 8 |
+| `quick` | 2 and 3, plus the age question from round 1 and the format question from round 9 |
+| full (default) | 1 to 9 |
 
 ## Round 1. Your life right now
 
@@ -817,6 +817,63 @@ Saves: `fitness`, `constraints`, `languages`, `travelMinutes`
     },
     {
      "label": "The local language",
+     "description": ""
+    }
+   ]
+  }
+ ]
+}
+```
+
+## Round 9. Online or in person
+
+Saves: `learningMode`, `onlineStyle`
+
+```json
+{
+ "questions": [
+  {
+   "question": "Where would you like to learn?",
+   "header": "Format",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "In person",
+     "description": ""
+    },
+    {
+     "label": "Online",
+     "description": ""
+    },
+    {
+     "label": "A mix of both",
+     "description": ""
+    },
+    {
+     "label": "Whatever works best",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "question": "If something is online, what works for you?",
+   "header": "Online",
+   "multiSelect": true,
+   "options": [
+    {
+     "label": "Live classes with people",
+     "description": ""
+    },
+    {
+     "label": "Self-paced courses",
+     "description": ""
+    },
+    {
+     "label": "Videos plus practice",
+     "description": ""
+    },
+    {
+     "label": "Communities and challenges",
      "description": ""
     }
    ]
