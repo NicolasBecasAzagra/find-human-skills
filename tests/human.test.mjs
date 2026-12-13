@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { run, slug } from '../skills/find-human-skills/scripts/human.mjs';
 import { renderDashboard } from '../skills/find-human-skills/scripts/lib/render.mjs';
-import { levelFor, sessionXp, streakWeeks, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
+import { levelFor, sessionXp, streakWeeks, summarize, weekStart } from '../skills/find-human-skills/scripts/lib/stats.mjs';
 
 const TODAY = '2026-03-18'; // a Wednesday
 const PROFILE = { ageBand: '18-plus', city: 'Valencia', hoursPerWeek: 5, budgetPerMonth: 40, currency: 'EUR', goals: ['meet people'] };
@@ -198,6 +198,15 @@ test('progress math', () => {
   const logs = ['2026-03-10', '2026-03-03'].map((date) => ({ date }));
   assert.equal(streakWeeks(logs, TODAY), 2);
   assert.equal(streakWeeks(logs, '2026-03-25'), 0);
+});
+
+test('the heatmap covers twelve weeks up to today', () => {
+  setup();
+  cli('log', { skillId: 'evening-walk' });
+  const data = JSON.parse(readFileSync(join(home, 'data.json'), 'utf8'));
+  const { days } = summarize(data, TODAY);
+  assert.equal(days.length, 80); // 11 full weeks plus Monday to Wednesday
+  assert.deepEqual(days.at(-1), { date: TODAY, sessions: 1 });
 });
 
 test('slugs are unique and never empty', () => {

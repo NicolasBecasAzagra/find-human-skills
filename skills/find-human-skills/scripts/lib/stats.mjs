@@ -80,6 +80,11 @@ export function summarize(data, today) {
     return { start, sessions: own.length, minutes: sum(own, (log) => log.minutes ?? 0) };
   });
 
+  // Twelve whole weeks of days, for the activity heatmap. Future days are left out.
+  const days = Array.from({ length: 84 }, (_, index) => addDays(thisWeek, index - 77))
+    .filter((date) => date <= today)
+    .map((date) => ({ date, sessions: logs.filter((log) => log.date === date).length }));
+
   const recent = [...logs]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 10)
@@ -111,6 +116,7 @@ export function summarize(data, today) {
     areas,
     skills: skillRows,
     weeks,
+    days,
     recent,
   };
 }
