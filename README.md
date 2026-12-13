@@ -4,7 +4,7 @@
 
 ![Demo: install skills in yourself, track them on the dashboard and share your card](docs/demo.gif)
 
-<sub>The terminal scene is an illustration. The dashboard is the real one, with made-up data.</sub>
+<sub>The walkthrough is illustrative and uses made-up data. The dashboard screens are the real one.</sub>
 
 A skill for AI coding agents that installs new skills in *you*: it interviews you, searches for real classes, clubs and activities near you, and tracks your progress.
 
