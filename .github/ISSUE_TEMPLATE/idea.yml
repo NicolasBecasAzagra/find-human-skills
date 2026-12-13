@@ -1,0 +1,10 @@
+name: Idea
+description: A new skill area, search channel or dashboard feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would make humans level up faster?
+    validations:
+      required: true
