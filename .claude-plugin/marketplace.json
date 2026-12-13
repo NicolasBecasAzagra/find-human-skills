@@ -1,0 +1,11 @@
+{
+  "name": "find-human-skills",
+  "owner": { "name": "NicolasBecasAzagra" },
+  "plugins": [
+    {
+      "name": "find-human-skills",
+      "source": "./",
+      "description": "find-skills, but for you."
+    }
+  ]
+}
