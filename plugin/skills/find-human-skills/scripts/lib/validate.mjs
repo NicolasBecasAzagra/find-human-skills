@@ -32,8 +32,8 @@ export function object(value, name) {
   return value;
 }
 
-function onlyKeys(value, allowed, name) {
-  const unknown = Object.keys(value).filter((key) => !allowed.includes(key));
+function onlyFields(value, allowed, name) {
+  const unknown = Object.keys(value).filter((field) => !allowed.includes(field));
   if (unknown.length) {
     fail(`${name} has unknown field(s): ${unknown.join(', ')}. Allowed: ${allowed.join(', ')}`);
   }
@@ -158,16 +158,16 @@ const PROFILE_FIELDS = [
 
 export function profile(input) {
   object(input, 'profile');
-  onlyKeys(input, PROFILE_FIELDS, 'profile');
+  onlyFields(input, PROFILE_FIELDS, 'profile');
 
   let ratings;
   if (input.ratings !== undefined) {
     object(input.ratings, 'ratings');
-    onlyKeys(input.ratings, Object.keys(AREAS), 'ratings');
+    onlyFields(input.ratings, Object.keys(AREAS), 'ratings');
     ratings = Object.fromEntries(
-      Object.entries(input.ratings).map(([key, value]) => [
-        key,
-        number(value, `ratings.${key}`, { min: 1, max: 5, integer: true, required: true }),
+      Object.entries(input.ratings).map(([area, value]) => [
+        area,
+        number(value, `ratings.${area}`, { min: 1, max: 5, integer: true, required: true }),
       ]),
     );
   }
@@ -244,7 +244,7 @@ function pathData(value) {
 function cost(input) {
   if (input === undefined || input === null) return undefined;
   object(input, 'cost');
-  onlyKeys(input, ['amount', 'period'], 'cost');
+  onlyFields(input, ['amount', 'period'], 'cost');
   const period = oneOf(input.period, 'cost.period', COST_PERIODS, { required: true });
   if (period === 'free') return { amount: 0, period };
   const amount = number(input.amount, 'cost.amount', { min: 0, max: 1_000_000, required: true });
@@ -272,7 +272,7 @@ function keepLocationOutOfTitle(title, places) {
 
 export function skill(input, { today, places = [] }) {
   object(input, 'skill');
-  onlyKeys(input, SKILL_FIELDS, 'skill');
+  onlyFields(input, SKILL_FIELDS, 'skill');
 
   const kind = oneOf(input.kind, 'kind', KINDS, { required: true });
   const result = {
@@ -315,7 +315,7 @@ export function skill(input, { today, places = [] }) {
 
 export function logEntry(input, { today }) {
   object(input, 'log');
-  onlyKeys(input, ['skillId', 'date', 'minutes', 'mood', 'note'], 'log');
+  onlyFields(input, ['skillId', 'date', 'minutes', 'mood', 'note'], 'log');
   return dropUndefined({
     skillId: text(input.skillId, 'skillId', { max: 80, required: true }),
     date: date(input.date, 'date', { today }) ?? today,
@@ -327,7 +327,7 @@ export function logEntry(input, { today }) {
 
 export function statusChange(input) {
   object(input, 'status change');
-  onlyKeys(input, ['skillId', 'status', 'reason'], 'status change');
+  onlyFields(input, ['skillId', 'status', 'reason'], 'status change');
   return dropUndefined({
     skillId: text(input.skillId, 'skillId', { max: 80, required: true }),
     status: oneOf(input.status, 'status', STATUSES, { required: true }),

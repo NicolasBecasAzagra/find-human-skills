@@ -17,7 +17,7 @@ export const AREA_ICONS = {
 };
 
 // First match wins, so specific words come before general ones. English and Spanish.
-const KEYWORDS = [
+const WORD_RULES = [
   ['person-simple-swim', 'swim|natacion|nadar|pool'],
   ['person-simple-bike', 'bike|cycling|bici|ciclismo'],
   ['person-simple-hike', 'hik|trek|senderismo|trail|montanismo'],
@@ -104,7 +104,7 @@ const KEYWORDS = [
 ];
 
 // Keywords match from the start of a word, so "art" does not fire inside "start".
-const RULES = KEYWORDS.map(([icon, words]) => [icon, new RegExp(`(^|[^a-z0-9])(${words})`)]);
+const RULES = WORD_RULES.map(([icon, words]) => [icon, new RegExp(`(^|[^a-z0-9])(${words})`)]);
 
 const fold = (value) => value.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -120,7 +120,7 @@ export const iconPath = (skill) => skill.iconPath ?? ICONS[iconName(skill)];
 
 // Icons the dashboard needs for things that are not skills.
 export const UI_ICONS = Object.fromEntries(
-  ['footprints', 'target', 'medal', 'fire', 'clock', 'compass', 'trophy', 'crown', 'star', 'lock-key', 'lightning', 'sparkle'].map(
+  ['footprints', 'target', 'medal', 'fire', 'clock', 'compass', 'trophy', 'crown', 'star', 'lock', 'lightning', 'sparkle'].map(
     (name) => [name, ICONS[name]],
   ),
 );

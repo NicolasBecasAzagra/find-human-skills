@@ -24,9 +24,9 @@ export function threshold({ steps, then }, index) {
   return index < steps.length ? steps[index] : steps.at(-1) + then * (index - steps.length + 1);
 }
 
-const countBy = (items, key) => {
+const countBy = (items, groupOf) => {
   const counts = new Map();
-  for (const item of items) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1);
+  for (const item of items) counts.set(groupOf(item), (counts.get(groupOf(item)) ?? 0) + 1);
   return counts;
 };
 
@@ -38,8 +38,8 @@ function metrics({ skills, logs }, { streak, level, weekOf }) {
   const perArea = countBy(logs.filter((log) => byId.has(log.skillId)), (log) => byId.get(log.skillId).area);
   const perWeek = countBy(logs, (log) => `${weekOf(log.date)} ${log.skillId}`);
   let targets = 0;
-  for (const [key, count] of perWeek) {
-    const skill = byId.get(key.split(' ')[1]);
+  for (const [group, count] of perWeek) {
+    const skill = byId.get(group.split(' ')[1]);
     if (skill && count >= skill.weeklyTarget) targets += 1;
   }
   return {

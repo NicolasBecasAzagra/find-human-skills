@@ -182,8 +182,8 @@
   }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2rem; margin-top: 1.25rem; font-size: 0.9375rem; }
   .legend li { display: flex; align-items: center; gap: 0.6rem; }
-  .key-xp { width: 1.5rem; height: 0.9rem; background: var(--white); }
-  .key-self { width: 2.25rem; border-top: 4px dashed var(--sunflower); }
+  .legend-xp { width: 1.5rem; height: 0.9rem; background: var(--white); }
+  .legend-self { width: 2.25rem; border-top: 4px dashed var(--sunflower); }
   .areas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
   @media (min-width: 30rem) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .area { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; padding: 1rem 1.15rem; background: var(--area); font-size: 0.9375rem; line-height: 1.4; }
@@ -334,8 +334,8 @@
     .disc { forced-color-adjust: none; }
     .stamp { forced-color-adjust: none; }
     .spotlight, dialog { border: 2px solid CanvasText; }
-    .key-xp { forced-color-adjust: none; background: Highlight; }
-    .key-self { border-color: CanvasText; }
+    .legend-xp { forced-color-adjust: none; background: Highlight; }
+    .legend-self { border-color: CanvasText; }
   }
 </style>
 </head>
@@ -564,10 +564,9 @@
 
   function sourceLink(skill) {
     if (!/^https?:/i.test(skill.sourceUrl || '')) return null;
-    let host = skill.sourceUrl;
-    try { host = new URL(skill.sourceUrl).hostname.replace(/^www\./, ''); } catch { /* keep full string */ }
+    const domain = skill.sourceUrl.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0] || skill.sourceUrl;
     return [
-      el('a', { href: skill.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, host),
+      el('a', { href: skill.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, domain),
       skill.checkedAt && ` (${day(skill.checkedAt)})`,
     ];
   }
@@ -719,8 +718,8 @@
         el('div', { class: 'radar-pane' },
           radarSvg(),
           el('ul', { class: 'legend', 'aria-hidden': 'true' },
-            el('li', null, el('i', { class: 'key-xp' }), top ? `earned XP (edge = ${top} XP)` : 'earned XP'),
-            el('li', null, el('i', { class: 'key-self' }), 'self-rating (edge = 5 of 5)'))),
+            el('li', null, el('i', { class: 'legend-xp' }), top ? `earned XP (edge = ${top} XP)` : 'earned XP'),
+            el('li', null, el('i', { class: 'legend-self' }), 'self-rating (edge = 5 of 5)'))),
         el('ul', { class: 'areas' }, rows))
       : empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard');
     return section('tree', 'Human skill tree', 'areas-band band pad blue', body);
@@ -755,7 +754,7 @@
       disc('way rest', 93),
       badge.progress > 0 && arc,
       seal,
-      icon(tier ? badge.iconPath : data.icons?.['lock-key'], { x: 62, y: 62, width: 76, height: 76 }));
+      icon(tier ? badge.iconPath : data.icons?.['lock'], { x: 62, y: 62, width: 76, height: 76 }));
   }
 
   function progressText({ id, value, next, unit }) {
@@ -808,11 +807,11 @@
     let filterBar = null;
     if (groups.length > 1) {
       const options = [['all', `All (${groups.reduce((s, [, , l]) => s + l.length, 0)})`], ...groups.map(([st, lb, l]) => [st, `${lb} (${l.length})`])];
-      const buttons = options.map(([key, text], idx) => {
+      const buttons = options.map(([group, text], idx) => {
         const btn = el('button', { type: 'button', 'aria-pressed': idx === 0 ? 'true' : 'false' }, text);
         btn.addEventListener('click', () => {
           buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-          cards.forEach((c) => { c.hidden = key !== 'all' && c.getAttribute('data-group') !== key; });
+          cards.forEach((c) => { c.hidden = group !== 'all' && c.getAttribute('data-group') !== group; });
         });
         return btn;
       });
@@ -894,11 +893,11 @@
     canvas.height = 630;
     const ctx = canvas.getContext('2d');
     const css = getComputedStyle(document.documentElement);
-    const token = (name) => css.getPropertyValue(name).trim();
-    const ink = token('--ink');
-    const white = token('--white');
+    const paint = (name) => css.getPropertyValue(name).trim();
+    const ink = paint('--ink');
+    const white = paint('--white');
     const hue = { body: '--tomato', mind: '--sky', craft: '--sunflower', art: '--pink', people: '--mint', nature: '--leaf', work: '--manila', give: '--tangerine' };
-    const color = (area) => token(hue[area] || '--white');
+    const color = (area) => paint(hue[area] || '--white');
     const display = (size) => `400 ${size}px "FHS Display", "Arial Black", sans-serif`;
     const text = (size, weight = 500) => `${weight} ${size}px "FHS Text", "Helvetica Neue", sans-serif`;
     const rect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); };
@@ -930,8 +929,8 @@
       return lines.map((line) => line.trimEnd());
     };
 
-    rect(0, 0, 1200, 630, token('--cobalt'));
-    write(owner ? `${owner}'s human skills` : 'My human skills', 48, 54, display(26), token('--sunflower'));
+    rect(0, 0, 1200, 630, paint('--cobalt'));
+    write(owner ? `${owner}'s human skills` : 'My human skills', 48, 54, display(26), paint('--sunflower'));
     ctx.textAlign = 'right';
     write('find-human-skills', 1152, 54, text(22, 800));
     ctx.textAlign = 'left';
@@ -974,7 +973,7 @@
       name.forEach((line, n) => write(line, left, middle + 8 + (n - (name.length - 1) / 2) * 28, display(24), ink));
     });
 
-    if (areas.length) drawRadar(ctx, { color, ink, white, sun: token('--sunflower'), display, text, write, glyph });
+    if (areas.length) drawRadar(ctx, { color, ink, white, sun: paint('--sunflower'), display, text, write, glyph });
     return canvas;
   }
 
@@ -1048,10 +1047,10 @@
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('empty canvas'))), 'image/png'));
 
   // The browser remembers an edited name; nothing is sent anywhere.
-  const NAME_KEY = 'fhs-card-name';
+  const NAME_SLOT = 'fhs-card-name';
   function savedName() {
     try {
-      return localStorage.getItem(NAME_KEY) ?? data.nickname ?? '';
+      return localStorage.getItem(NAME_SLOT) ?? data.nickname ?? '';
     } catch {
       return data.nickname ?? '';
     }
@@ -1090,7 +1089,7 @@
     nameField.addEventListener('input', async () => {
       const turn = (drawing += 1);
       try {
-        localStorage.setItem(NAME_KEY, nameField.value);
+        localStorage.setItem(NAME_SLOT, nameField.value);
       } catch { /* private mode: the name just is not remembered */ }
       const next = await toPng(drawCard(nameField.value.trim()));
       if (turn !== drawing) return; // a newer keystroke already redrew the card
