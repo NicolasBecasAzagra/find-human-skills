@@ -158,6 +158,12 @@ test('dashboard embeds data without letting it break out of the script tag', () 
   assert.match(JSON.parse(embedded).skills[0].title, /\$& walk/);
 });
 
+test('fonts are inlined into the dashboard', () => {
+  const html = renderDashboard({}, '<style>/*__FHS_FONTS__*/</style>__FHS_DATA__');
+  assert.equal(html.match(/@font-face/g).length, 3);
+  assert.ok(!html.includes('__FHS_FONTS__'));
+});
+
 test('template without a placeholder fails loudly', () => {
   assert.throws(() => renderDashboard({}, '<html></html>'), /placeholder/);
 });
