@@ -10,9 +10,49 @@ A questionnaire the user answers by **selecting**, not typing.
 - Skip any question the user has already answered. If they say "enough", stop, save and recommend.
 - Never comment on or judge an answer. One short reaction every couple of rounds is plenty.
 
-## Before round 1
+## Opening selector
 
-Ask one typed question: which city or neighbourhood they live in (or "online"). It is the only thing they have to write. Save it as `city`.
+Ask it right after the banner, translated, and before any round. Do not ask for the city in prose.
+
+```json opening
+{
+ "questions": [
+  {
+   "question": "How deep should we go?",
+   "header": "Mode",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "Full scan (recommended)",
+     "description": "9 quick rounds of tapping. Much better picks"
+    },
+    {
+     "label": "Quick scan",
+     "description": "The essentials only, about two minutes"
+    }
+   ]
+  },
+  {
+   "question": "Where are you? Pick \"Other\" to type your city or neighbourhood",
+   "header": "Where",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "Online only",
+     "description": "Recommend things I can do from home"
+    },
+    {
+     "label": "I'd rather not say",
+     "description": "General ideas, no specific places"
+    }
+   ]
+  }
+ ]
+}
+```
+
+- Save the typed text as `city`. "Online only" saves `"online"`. "I'd rather not say" also saves `"online"`: say you will suggest online and do-anywhere activities.
+- If you have no selection tool, ask both as numbered options in one short message.
 
 ## Under 18
 

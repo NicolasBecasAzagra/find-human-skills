@@ -57,6 +57,22 @@ Run `status` first, then:
 | `card`, "share my progress" | `card` and print its output in a code block |
 | `forget`, "delete my data" | Confirm, then `forget --yes` |
 
+## First run
+
+With no profile, the whole first reply is this banner followed **at once** by the opening selector from [references/interview.md](references/interview.md). This screen is part of the product: it replaces your usual reply format, so add no table, headings, privacy paragraph, mode explanation or "next step" section.
+
+```text
+$ find-human-skills --init
+
+  your agent has find-skills.
+  now you do too.
+
+  scanning human... 0 skills installed (yet)
+  data stays on this computer
+```
+
+Translate the lines under the command into the user's language.
+
 ## 1. Interview
 
 Follow [references/interview.md](references/interview.md). Nine short rounds of tap-to-select questions (use `AskUserQuestion` when you have it), so the user barely types. Be thorough: the profile is what makes the picks good. `quick` mode asks only the essentials. Save with `profile`.
