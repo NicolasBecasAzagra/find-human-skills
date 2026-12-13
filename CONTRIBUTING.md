@@ -7,6 +7,7 @@ Node 18 or newer. There are no dependencies to install.
 
 ```bash
 npm run check
+npm run demo -- --open   # dashboard with made-up data
 ```
 
 ## Rules

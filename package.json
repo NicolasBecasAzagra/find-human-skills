@@ -9,6 +9,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test",
+    "demo": "node scripts/demo.mjs",
     "lint": "node scripts/lint.mjs",
     "check": "npm run lint && npm test"
   }
