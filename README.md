@@ -20,6 +20,20 @@ added 3 skills, 0 vulnerabilities, 2 excuses removed
 
 ![Dashboard with sample data](docs/dashboard.png)
 
+| Skill tree | Achievements |
+|---|---|
+| ![Radar of the eight human skill areas](docs/skill-tree.png) | ![Achievement stamps](docs/achievements.png) |
+
+| Last 12 weeks | On a phone |
+|---|---|
+| ![Activity heatmap and recent log](docs/activity.png) | <img src="docs/mobile.png" alt="Dashboard on a phone" width="300"> |
+
+The share card never includes your city, venues or notes:
+
+![Share card](docs/share-card.png)
+
+<sub>All screenshots use made-up data.</sub>
+
 ## Install
 
 With the [skills CLI](https://github.com/vercel-labs/skills):
@@ -79,4 +93,4 @@ No dependencies. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [MIT](LICENSE). An affectionate parody: not affiliated with or endorsed by Vercel, Anthropic or the authors of `find-skills`.
 
-The dashboard uses [Dela Gothic One](https://github.com/syakuzen/DelaGothic) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License ([licences](skills/find-human-skills/assets/fonts)).
+The dashboard uses [Dela Gothic One](https://github.com/syakuzen/DelaGothic) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License ([licences](skills/find-human-skills/assets/fonts)). Icons come from [Phosphor](https://github.com/phosphor-icons/core) under the [MIT licence](skills/find-human-skills/assets/ICONS-LICENSE.txt); the pottery vase is our own.

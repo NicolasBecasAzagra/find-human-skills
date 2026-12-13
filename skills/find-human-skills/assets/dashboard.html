@@ -94,6 +94,7 @@
   .blue button { background: var(--white); border-color: var(--white); color: var(--ink); }
   @media (hover: hover) { .blue button:hover { background: var(--ink); color: var(--white); } }
 
+  .icon { display: block; flex: none; width: 2rem; height: 2rem; fill: currentColor; }
   .pad { padding-inline: max(var(--pad), env(safe-area-inset-left), (100% - 84rem) / 2); }
   .band { padding-block: var(--band); }
   .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
@@ -114,6 +115,8 @@
   .quest:nth-child(3) { animation-delay: 120ms; }
   .quest:nth-child(n + 4) { animation-delay: 180ms; }
   .quest h3 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); }
+  .mark:empty { display: none; }
+  .mark .icon { width: clamp(5.5rem, 8vw, 7.5rem); height: clamp(5.5rem, 8vw, 7.5rem); }
   .when { line-height: 1.5; }
   .when p:empty { display: none; }
   .about { display: flex; flex-direction: column; gap: 0.6rem; }
@@ -127,17 +130,19 @@
   @media (max-width: 68rem) { .quests { --cols: min(var(--wide, 4), 2); } }
   @media (max-width: 40rem) { .quests { --cols: 1; } }
   @media (min-width: 56rem) {
-    .solo .quest { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: auto auto 1fr; gap: 1.25rem 4rem; padding-inline: max(var(--pad), (100% - 84rem) / 2); }
+    .solo .quest { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: repeat(3, auto) 1fr; gap: 1.25rem 4rem; padding-inline: max(var(--pad), (100% - 84rem) / 2); }
     .solo .quest h3 { grid-column: 1; font-size: 3.5rem; }
-    .solo .when, .solo .about { grid-column: 1; }
-    .solo .count { grid-column: 2; grid-row: 1 / 3; align-self: end; margin: 0; font-size: 6rem; }
-    .solo .act { grid-column: 2; grid-row: 3; align-self: start; }
+    .solo .mark, .solo .when, .solo .about { grid-column: 1; }
+    .solo .mark .icon { width: 9rem; height: 9rem; }
+    .solo .count { grid-column: 2; grid-row: 1 / 4; align-self: end; margin: 0; font-size: 6rem; }
+    .solo .act { grid-column: 2; grid-row: 4; align-self: start; }
   }
 
   /* Up to four side by side: titles, details, counts and buttons share the same baselines. */
   @media (min-width: 68.01rem) {
     .quests.row { display: grid; grid-template-columns: repeat(var(--wide), minmax(0, 1fr)); row-gap: 0; }
-    .row .quest { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 1.25rem; align-content: start; }
+    .row .quest { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 1.25rem; align-content: start; }
+    .row .mark:empty { display: block; }
     .row .count { align-self: end; }
   }
 
@@ -162,6 +167,7 @@
   .radar .earned { fill: var(--white); stroke: var(--white); stroke-width: 3; stroke-linejoin: round; }
   .radar .casing { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linejoin: round; }
   .radar .self { fill: none; stroke: var(--sunflower); stroke-width: 4; stroke-dasharray: 10 7; stroke-linejoin: round; }
+  .radar .axis-icon { fill: var(--white); }
   .radar .dot { fill: var(--area); stroke: var(--ink); stroke-width: 3; }
   .radar text { fill: var(--white); font: 400 22px var(--display); }
   .radar text.val { font: 800 18px var(--text); }
@@ -178,6 +184,7 @@
   @media (min-width: 30rem) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .area { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; padding: 1rem 1.15rem; background: var(--area); font-size: 0.9375rem; line-height: 1.4; }
   .area h3 { font-size: 1.35rem; }
+  .area .icon { width: 3.5rem; height: 3.5rem; margin-bottom: 0.25rem; }
   .area .score { font: 400 1.75rem/1.1 var(--display); }
 
   /* Activity */
@@ -209,18 +216,29 @@
   .log-band h3 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin-bottom: 1.25rem; }
   .log li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-block: 0.9rem; border-top: 2px solid var(--white); }
   .log .title { font-weight: 800; }
+  .what { display: flex; align-items: flex-start; gap: 0.9rem; min-width: 0; }
+  .what > div { min-width: 0; }
+  .disc { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--area); color: var(--ink); }
+  .disc .icon { width: 1.75rem; height: 1.75rem; }
   .log .note { grid-column: 3; grid-row: 1; }
   @media (max-width: 48rem) {
     .log li { grid-template-columns: 4.5rem minmax(0, 1fr); }
-    .log li > div, .log li > .note { grid-column: 2; grid-row: auto; }
+    .log li > .what, .log li > .note { grid-column: 2; grid-row: auto; }
   }
 
-  /* Achievements: a printed list, unlocked first */
+  /* Achievements: big rubber stamps, unlocked first */
   .mint { background: var(--mint); }
-  .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); column-gap: 4rem; }
-  .badge { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 1rem; border-top: 3px solid var(--ink); min-width: 0; }
-  .badge h3 { min-width: 0; font-size: clamp(1.35rem, 2.4vw, 2rem); }
-  .badge.locked h3 { font: 800 1.25rem/1.3 var(--text); }
+  .badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.25rem; text-align: center; }
+  @media (min-width: 56rem) { .badges { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .badge { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; }
+  .stamp { display: grid; place-items: center; width: min(100%, 11rem); aspect-ratio: 1; margin-bottom: 0.75rem; border: 6px solid var(--ink); border-radius: 50%; background: var(--seal, var(--tomato)); outline: 2px solid var(--ink); outline-offset: -15px; transform: rotate(-7deg); }
+  .badge:nth-child(4n + 2) .stamp { --seal: var(--sunflower); transform: rotate(5deg); }
+  .badge:nth-child(4n + 3) .stamp { --seal: var(--pink); transform: rotate(-3deg); }
+  .badge:nth-child(4n) .stamp { --seal: var(--tangerine); transform: rotate(8deg); }
+  .stamp .icon { width: 56%; height: 56%; }
+  .badge.locked .stamp { background: none; border: 3px dashed var(--ink); outline: none; }
+  .badge.locked .stamp .icon { width: 40%; height: 40%; }
+  .badge h3 { font-size: clamp(1.15rem, 2.2vw, 1.75rem); }
   .badge p { font-weight: 800; }
   .badge.locked p { font-weight: 500; }
 
@@ -235,7 +253,9 @@
   .group { min-width: 0; }
   .group[hidden] { display: none; }
   .group h3 { padding-bottom: 0.75rem; border-bottom: 3px solid var(--ink); }
-  .group li { padding-block: 0.9rem; border-bottom: 1px solid var(--ink); }
+  .group li { display: flex; align-items: flex-start; gap: 0.9rem; padding-block: 0.9rem; border-bottom: 1px solid var(--ink); }
+  .group li > div { min-width: 0; }
+  .group li > .icon { width: 2.5rem; height: 2.5rem; }
   .group .name { font-weight: 800; font-size: 1.1875rem; }
   .group.dropped .name { text-decoration: line-through; text-decoration-thickness: 2px; }
 
@@ -280,6 +300,8 @@
     .radar .grid, .radar .self { stroke: CanvasText; }
     .radar .earned { fill: Highlight; stroke: Highlight; }
     .radar .casing { stroke: Canvas; }
+    .radar .axis-icon { fill: CanvasText; }
+    .disc { forced-color-adjust: none; }
     .key-xp { forced-color-adjust: none; background: Highlight; }
     .key-self { border-color: CanvasText; }
   }
@@ -335,6 +357,11 @@
     node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
     return node;
   }
+
+  // Icons are decorative and share one 256 grid. A skill without a drawing simply has none.
+  const icon = (path, attrs) => (path
+    ? svgEl('svg', { class: 'icon', viewBox: '0 0 256 256', 'aria-hidden': 'true', focusable: 'false', ...attrs }, svgEl('path', { d: path }))
+    : null);
 
   function day(iso, options = { month: 'short', day: 'numeric' }) {
     const value = new Date(`${iso}T00:00:00Z`);
@@ -511,6 +538,7 @@
     const link = sourceLink(skill);
 
     return el('li', { class: 'quest light', id: `quest-${skill.id}`, 'data-area': skill.area },
+      el('div', { class: 'mark' }, icon(skill.iconPath)),
       el('h3', null, skill.title),
       el('div', { class: 'when' },
         el('p', null, skill.schedule),
@@ -561,16 +589,24 @@
       pt: (i, ratio, extra = 0) => at(angle(i), rMax * ratio + extra),
       xp: areas.map((a) => onRadar(a.xp / top)),
       self: areas.map((a) => onRadar((a.rating || 0) / 5)),
-      // Side labels stack their words so "Giving back" never leaves the frame.
-      label(i, gap, lineHeight) {
+      // Icon, words and XP stack as one block that grows away from the chart. Words stack on the sides
+      // so "Giving back" never leaves the frame.
+      label(i, gap, lineHeight, size) {
         const cos = Math.cos(angle(i));
         const sin = Math.sin(angle(i));
         const side = Math.abs(cos) > 0.2;
         const words = side ? areas[i].label.split(' ') : [areas[i].label];
         const [x, y] = at(angle(i), rMax + gap);
-        const rows = words.length + 1;
-        const first = sin < -0.9 ? -(rows - 1) * lineHeight : sin > 0.9 ? lineHeight * 0.7 : sin < -0.2 ? -(rows - 1.5) * lineHeight : 0;
-        return { x, y: y + first, words, align: !side ? 'center' : cos > 0 ? 'left' : 'right' };
+        const align = !side ? 'center' : cos > 0 ? 'left' : 'right';
+        const icon = areas[i].iconPath ? size + 4 : 0;
+        const height = icon + (words.length + 1) * lineHeight;
+        const top = y + ((sin - 1) * height) / 2;
+        return {
+          x, words, align,
+          y: top + icon + lineHeight * 0.8,
+          iconX: x - (align === 'center' ? size / 2 : align === 'right' ? size : 0),
+          iconY: top,
+        };
       },
     };
   }
@@ -599,13 +635,16 @@
         svgEl('title', null, `${a.label}: ${a.xp} XP`));
     });
     const labels = areas.map((a, i) => {
-      const { x, y, words, align } = geo.label(i, 34, 24);
+      const { x, y, words, align, iconX, iconY } = geo.label(i, 32, 24, 40);
       const line = (value, row, cls) => svgEl('text', { x: x.toFixed(1), y: (y + row * 24).toFixed(1), 'text-anchor': anchors[align], class: cls }, value);
-      return svgEl('g', null, words.map((word, row) => line(word, row, '')), line(`${a.xp} XP`, words.length, 'val'));
+      return svgEl('g', null,
+        icon(a.iconPath, { class: 'axis-icon', x: iconX.toFixed(1), y: iconY.toFixed(1), width: 40, height: 40 }),
+        words.map((word, row) => line(word, row, '')),
+        line(`${a.xp} XP`, words.length, 'val'));
     });
 
     const summary = areas.map((a) => `${a.label}: ${a.xp} XP, self-rating ${a.rating} out of 5`).join('; ');
-    return svgEl('svg', { class: 'radar', viewBox: '0 0 600 510', role: 'img', 'aria-label': `Skill area radar chart. ${summary}` },
+    return svgEl('svg', { class: 'radar', viewBox: '0 -48 600 600', role: 'img', 'aria-label': `Skill area radar chart. ${summary}` },
       grid(), dial, poly('earned', geo.xp), poly('casing', geo.self), poly('self', geo.self), dots, labels);
   }
 
@@ -617,6 +656,7 @@
         .filter((skill) => skill.area === area.id && skill.status in statusNote)
         .map((skill) => `${skill.title}${statusNote[skill.status]}`);
       return el('li', { class: 'area light', 'data-area': area.id },
+        icon(area.iconPath),
         el('h3', null, area.label),
         el('p', { class: 'score' }, `${area.xp} XP`),
         el('p', null, el('b', null, area.rating ? `Self-rated ${area.rating} of 5` : 'Unrated')),
@@ -643,20 +683,21 @@
     const touched = areas.filter((area) => area.xp > 0).length;
     const targets = byStatus('active').filter((skill) => (skill.sessionsThisWeek || 0) >= (skill.weeklyTarget || 1)).length;
     const list = [
-      ['First session', totals.sessions, 1, 'Log 1 session'],
-      ['Target hit', targets, 1, 'Meet one weekly target'],
-      ['10 sessions', totals.sessions, 10, 'Log 10 sessions'],
-      ['4-week streak', longest, 4, 'Log a session 4 weeks in a row'],
-      ['10 hours', Math.floor(totals.minutes / 60), 10, 'Log 10 hours of sessions'],
-      ['5 areas touched', touched, 5, 'Log sessions in 5 different areas'],
-      ['50 sessions', totals.sessions, 50, 'Log 50 sessions'],
-      ['All 8 areas', touched, 8, 'Log sessions in all 8 areas'],
-    ].map(([name, value, goal, how]) => ({ name, value: Math.min(value, goal), goal, how, earned: value >= goal }));
+      ['footprints', 'First session', totals.sessions, 1, 'Log 1 session'],
+      ['target', 'Target hit', targets, 1, 'Meet one weekly target'],
+      ['medal', '10 sessions', totals.sessions, 10, 'Log 10 sessions'],
+      ['fire', '4-week streak', longest, 4, 'Log a session 4 weeks in a row'],
+      ['clock', '10 hours', Math.floor(totals.minutes / 60), 10, 'Log 10 hours of sessions'],
+      ['compass', '5 areas touched', touched, 5, 'Log sessions in 5 different areas'],
+      ['trophy', '50 sessions', totals.sessions, 50, 'Log 50 sessions'],
+      ['crown', 'All 8 areas', touched, 8, 'Log sessions in all 8 areas'],
+    ].map(([seal, name, value, goal, how]) => ({ seal, name, value: Math.min(value, goal), goal, how, earned: value >= goal }));
     list.sort((a, b) => Number(b.earned) - Number(a.earned));
 
     return section('badges', 'Achievements', 'band pad light mint',
       el('ul', { class: 'badges' }, list.map((badge) =>
         el('li', { class: `badge${badge.earned ? '' : ' locked'}` },
+          el('span', { class: 'stamp', 'aria-hidden': 'true' }, icon(data.icons?.[badge.earned ? badge.seal : 'lock-key'])),
           el('h3', null, badge.name),
           el('p', null, badge.earned ? 'Unlocked' : `${badge.how} (${badge.value} of ${badge.goal})`)))));
   }
@@ -673,7 +714,7 @@
       el('div', { class: `group ${status}`, 'data-group': status },
         el('h3', null, `${label} (${list.length})`),
         el('ul', null, list.map((skill) =>
-          el('li', null,
+          el('li', null, icon(skill.iconPath), el('div', null,
             el('p', { class: 'name' }, skill.title),
             el('p', { class: 'meta' },
               areaLabel(skill.area),
@@ -681,7 +722,7 @@
               skill.sessionsTotal > 0 && `, ${plural(skill.sessionsTotal, 'session')}`),
             status === 'suggested' && skill.firstStep && el('p', null, `First step: ${skill.firstStep}`),
             skill.statusReason && el('p', null, `Reason: ${skill.statusReason}`),
-            status === 'suggested' && sourceLink(skill) && el('p', null, sourceLink(skill)))))));
+            status === 'suggested' && sourceLink(skill) && el('p', null, sourceLink(skill))))))));
 
     let filterBar = null;
     if (groups.length > 1) {
@@ -745,10 +786,12 @@
     const log = recent.map((item) =>
       el('li', null,
         el('time', { datetime: item.date }, day(item.date)),
-        el('div', null,
-          el('p', { class: 'title' }, item.title),
-          (item.minutes || item.mood) && el('p', null,
-            [item.minutes && `${item.minutes} min`, item.mood && `mood ${item.mood}/5`].filter(Boolean).join(', '))),
+        el('div', { class: 'what' },
+          item.iconPath && el('span', { class: 'disc', 'data-area': item.area }, icon(item.iconPath)),
+          el('div', null,
+            el('p', { class: 'title' }, item.title),
+            (item.minutes || item.mood) && el('p', null,
+              [item.minutes && `${item.minutes} min`, item.mood && `mood ${item.mood}/5`].filter(Boolean).join(', ')))),
         item.note && el('p', { class: 'note' }, item.note)));
 
     return el('section', { 'aria-labelledby': 'activity', id: 'activity-section' },
@@ -782,6 +825,15 @@
       ctx.font = font;
       ctx.fillStyle = fill;
       ctx.fillText(value, x, y);
+    };
+    const glyph = (path, x, y, size, fill) => {
+      if (!path) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size / 256, size / 256);
+      ctx.fillStyle = fill;
+      ctx.fill(new Path2D(path));
+      ctx.restore();
     };
     // Greedy wrap on spaces and hyphens, breaking inside a word only when it cannot fit on its own line.
     const wrap = (value, max) => {
@@ -818,7 +870,7 @@
 
     const installed = skills.filter((skill) => ['active', 'done'].includes(skill.status));
     const shown = installed.slice(0, installed.length > 4 ? 3 : 4).map((skill) => ({
-      name: skill.id, sub: plural(skill.sessionsTotal || 0, 'session'), fill: color(skill.area),
+      name: skill.id, sub: plural(skill.sessionsTotal || 0, 'session'), fill: color(skill.area), path: skill.iconPath,
     }));
     if (installed.length > shown.length) shown.push({ name: `and ${installed.length - shown.length} more`, sub: '', fill: white });
     const height = 322 / (shown.length || 1);
@@ -829,20 +881,22 @@
       ctx.font = text(18, 800);
       const subWidth = ctx.measureText(block.sub).width;
       write(block.sub, 576 - subWidth, middle + 6, text(18, 800), ink);
+      const left = block.path ? 112 : 48;
+      glyph(block.path, 44, middle - 26, 52, ink);
       ctx.font = display(24);
-      const name = wrap(block.name, 520 - subWidth);
+      const name = wrap(block.name, 568 - left - subWidth);
       if (name.length > 2) name.splice(1, name.length, `${name[1].slice(0, -1)}...`);
-      name.forEach((line, n) => write(line, 48, middle + 8 + (n - (name.length - 1) / 2) * 28, display(24), ink));
+      name.forEach((line, n) => write(line, left, middle + 8 + (n - (name.length - 1) / 2) * 28, display(24), ink));
     });
 
-    if (areas.length) drawRadar(ctx, { color, ink, white, sun: token('--sunflower'), display, text, write });
+    if (areas.length) drawRadar(ctx, { color, ink, white, sun: token('--sunflower'), display, text, write, glyph });
     return canvas;
   }
 
-  function drawRadar(ctx, { color, ink, white, sun, display, text, write }) {
+  function drawRadar(ctx, { color, ink, white, sun, display, text, write, glyph }) {
     const cx = 900;
-    const cy = 440;
-    const geo = radarGeometry(cx, cy, 120);
+    const cy = 432;
+    const geo = radarGeometry(cx, cy, 104);
     const path = (ratios) => {
       ctx.beginPath();
       ratios.forEach((r, i) => ctx[i ? 'lineTo' : 'moveTo'](...geo.pt(i, r)));
@@ -868,7 +922,7 @@
     ctx.globalAlpha = 1;
     areas.forEach((a, i) => {
       ctx.beginPath();
-      ctx.arc(cx, cy, 129, geo.angle(i) - (0.9 * Math.PI) / geo.count, geo.angle(i) + (0.9 * Math.PI) / geo.count);
+      ctx.arc(cx, cy, 113, geo.angle(i) - (0.9 * Math.PI) / geo.count, geo.angle(i) + (0.9 * Math.PI) / geo.count);
       stroke(color(a.id), 11);
     });
     path(geo.xp);
@@ -887,10 +941,11 @@
       stroke(ink, 2.5);
     });
     areas.forEach((a, i) => {
-      const { x, y, words, align } = geo.label(i, 26, 18);
+      const { x, y, words, align, iconX, iconY } = geo.label(i, 24, 17, 24);
+      glyph(a.iconPath, iconX, iconY, 24, white);
       ctx.textAlign = align;
-      words.forEach((word, row) => write(word, x, y + row * 18, display(16)));
-      write(`${a.xp} XP`, x, y + words.length * 18, text(15, 800));
+      words.forEach((word, row) => write(word, x, y + row * 17, display(16)));
+      write(`${a.xp} XP`, x, y + words.length * 17, text(15, 800));
       ctx.textAlign = 'left';
     });
 

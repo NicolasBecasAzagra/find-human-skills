@@ -217,7 +217,8 @@ test('the heatmap covers twelve weeks up to today', () => {
 });
 
 test('every skill resolves to an icon', () => {
-  assert.equal(iconName({ title: 'Wheel pottery', area: 'craft' }), 'hammer');
+  assert.equal(iconName({ title: 'Wheel pottery', area: 'craft' }), 'pottery');
+  assert.equal(iconName({ title: 'Something odd', area: 'craft' }), 'hammer');
   assert.equal(iconName({ title: 'Senderismo los domingos', area: 'nature' }), 'person-simple-hike');
   assert.equal(iconName({ title: 'Start something', area: 'art' }), 'palette');
   assert.equal(iconName({ icon: 'guitar', title: 'Evening walk' }), 'guitar');

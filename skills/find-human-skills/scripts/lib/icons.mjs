@@ -64,6 +64,7 @@ const KEYWORDS = [
   ['paint-brush', 'paint|pintura|pintar|watercolou?r|acuarela'],
   ['pencil-simple', 'draw|dibujo|sketch|illustrat|comic'],
   ['pen-nib', 'writ|escrit|poetry|poesia|journal|calligraph|caligraf'],
+  ['pottery', 'potter|ceramic|alfarer'],
   ['cooking-pot', 'cook|cocin'],
   ['bread', 'bread|pan casero|sourdough|baking|horno'],
   ['cake', 'pastry|reposteria|cake|tarta'],
