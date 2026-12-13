@@ -291,6 +291,8 @@
   .sheet h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
   .sheet img { display: block; width: 100%; height: auto; border: 3px solid var(--white); }
   .choices { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .owner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; font-weight: 800; }
+  .owner input { flex: 1 1 14rem; min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.9rem; border: 2px solid var(--white); background: var(--white); color: var(--ink); font: inherit; }
   .blue .choices .quiet { background: transparent; color: var(--white); }
   @media (hover: hover) { .blue .choices .quiet:hover { background: var(--white); color: var(--ink); } }
   .sheet [role="status"]:empty { display: none; }
@@ -447,6 +449,14 @@
     if (totals.sessions === 1) return 'You have shown up once';
     if (totals.sessions > 1) return `You have shown up ${totals.sessions} times`;
     return data.profile ? 'Your first session is still ahead' : 'Find something to show up for';
+  }
+
+  // On a shared image "you" would mean the viewer, so the card names its owner.
+  function cardHeadline(name) {
+    return headline()
+      .replace(/^You have /, name ? `${name} has ` : 'I have ')
+      .replace(/^Your /, name ? `${name}'s ` : 'My ')
+      .replace(/^You /, name ? `${name} ` : 'I ');
   }
 
   const isMet = (skill) => (skill.sessionsThisWeek || 0) >= (skill.weeklyTarget || 1);
@@ -878,7 +888,7 @@
 
   /* Share card: only level, XP, streak, skill ids and area XP/ratings. Never city, venue, schedule, URL or notes. */
 
-  function drawCard() {
+  function drawCard(owner) {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 630;
@@ -921,21 +931,24 @@
     };
 
     rect(0, 0, 1200, 630, token('--cobalt'));
-    write('find-human-skills', 48, 54, text(22, 800));
+    write(owner ? `${owner}'s human skills` : 'My human skills', 48, 54, display(26), token('--sunflower'));
+    ctx.textAlign = 'right';
+    write('find-human-skills', 1152, 54, text(22, 800));
+    ctx.textAlign = 'left';
 
     let size = 84;
     let lines;
     do {
       ctx.font = display(size);
-      lines = wrap(headline(), 1104);
+      lines = wrap(cardHeadline(owner), 1104);
       size -= 4;
     } while (lines.length > 2 && size > 40);
     size += 4;
     // Narrow the measure while the line count holds, so the last line is not left short.
     let measure = 1104;
     const count = lines.length;
-    while (measure > 400 && wrap(headline(), measure - 24).length === count) measure -= 24;
-    lines = wrap(headline(), measure);
+    while (measure > 400 && wrap(cardHeadline(owner), measure - 24).length === count) measure -= 24;
+    lines = wrap(cardHeadline(owner), measure);
     lines.forEach((line, i) => write(line, 46, 142 + i * size * 1.05, display(size)));
     const ranks = (data.achievements || []).reduce((sum, badge) => sum + badge.tier, 0);
     write(`Level ${totals.level}. ${totals.xp} XP. ${totals.streakWeeks} week streak.${ranks ? ` ${plural(ranks, 'rank')} earned.` : ''}`, 48, 280, text(28));
@@ -1031,6 +1044,19 @@
     stroke(sun, 4, [8, 6]);
   }
 
+  const toPng = (canvas) => new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('empty canvas'))), 'image/png'));
+
+  // The browser remembers an edited name; nothing is sent anywhere.
+  const NAME_KEY = 'fhs-card-name';
+  function savedName() {
+    try {
+      return localStorage.getItem(NAME_KEY) ?? data.nickname ?? '';
+    } catch {
+      return data.nickname ?? '';
+    }
+  }
+
   // Preview first: nothing is saved or copied until the person asks for it.
   async function previewCard(opener, status) {
     if (opener.getAttribute('aria-busy') === 'true') return;
@@ -1040,9 +1066,7 @@
       // Canvas does not wait for web fonts by itself; a failed load falls back to system faces.
       await Promise.all(['400 40px "FHS Display"', '500 20px "FHS Text"', '800 20px "FHS Text"']
         .map((font) => document.fonts.load(font).catch(() => [])));
-      const blob = await new Promise((resolve) => drawCard().toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('empty canvas');
-      openPreview(blob, opener);
+      openPreview(await toPng(drawCard(savedName().trim())), opener);
       status.textContent = '';
     } catch {
       status.textContent = 'Could not create the image. Ask your agent for your card instead.';
@@ -1051,16 +1075,37 @@
     }
   }
 
-  function openPreview(blob, opener) {
-    const url = URL.createObjectURL(blob);
+  function openPreview(first, opener) {
+    let blob = first;
+    let url = URL.createObjectURL(blob);
     const note = el('p', { role: 'status' });
     const save = el('button', { type: 'button' }, 'Save image');
     const copyImage = el('button', { type: 'button' }, 'Copy image');
     const close = el('button', { type: 'button', class: 'quiet' }, 'Close');
+    const describe = () => `Share card: ${cardHeadline(nameField.value.trim())}. Level ${totals.level}, ${totals.xp} XP.`;
+    const nameField = el('input', { type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Add your name' });
+    nameField.value = savedName();
+    const picture = el('img', { src: url, width: '1200', height: '630', alt: describe() });
+    let drawing = 0;
+    nameField.addEventListener('input', async () => {
+      const turn = (drawing += 1);
+      try {
+        localStorage.setItem(NAME_KEY, nameField.value);
+      } catch { /* private mode: the name just is not remembered */ }
+      const next = await toPng(drawCard(nameField.value.trim()));
+      if (turn !== drawing) return; // a newer keystroke already redrew the card
+      URL.revokeObjectURL(url);
+      blob = next;
+      url = URL.createObjectURL(blob);
+      picture.src = url;
+      picture.alt = describe();
+      note.textContent = '';
+    });
     const dialog = el('dialog', { class: 'blue', 'aria-labelledby': 'share-title' },
       el('div', { class: 'sheet' },
         el('h2', { id: 'share-title' }, 'Share card'),
-        el('img', { src: url, width: '1200', height: '630', alt: `Your share card: ${headline()}. Level ${totals.level}, ${totals.xp} XP.` }),
+        picture,
+        el('label', { class: 'owner' }, 'Name on the card', nameField),
         el('div', { class: 'choices' }, save, copyImage, close),
         note));
 

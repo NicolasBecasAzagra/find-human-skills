@@ -180,6 +180,11 @@ test('card leaks no location, venue or note', () => {
   }
 });
 
+test('the card carries the owner name', () => {
+  cli('profile', { ...PROFILE, nickname: 'Sam' });
+  assert.match(cli('card'), /Sam's human skills/);
+});
+
 test('data is private, backed up, and forget deletes only its own files', () => {
   setup();
   const file = join(home, 'data.json');

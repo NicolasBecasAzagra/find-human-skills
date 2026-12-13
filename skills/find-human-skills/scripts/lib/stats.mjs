@@ -178,6 +178,7 @@ export function card(data, today) {
   const top = Math.max(0, ...areas.map((area) => area.xp));
   return [
     '$ find-human-skills --status',
+    ...(data.profile?.nickname ? [`${data.profile.nickname}'s human skills`] : []),
     `LEVEL ${totals.level}  |  ${totals.xp} XP  |  ${totals.streakWeeks} week streak`,
     '',
     ...installed.map((skill) => `+ ${skill.id}@${skill.sessionsTotal}-sessions`),
