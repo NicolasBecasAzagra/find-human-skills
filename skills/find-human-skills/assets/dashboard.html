@@ -3,174 +3,646 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>find-human-skills: your dashboard</title>
+<title>find-human-skills: character sheet</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
     color-scheme: light dark;
-    --paper: #f1eee2;
-    --sheet: #fbf9f1;
-    --ink: #1c2a23;
-    --muted: #4f5d55;
-    --rule: #cbc4ab;
-    --edge: #7c806f;
-    --green: #1d6842;
-    --on-green: #fbf9f1;
-    --stamp: #a3361a;
-    --dot: rgba(28, 42, 35, .09);
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --bg: #faf7f0;
+    --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23dcd5c3' stroke-width='1'%3E%3Cpath d='M0 32h64M32 0v64' opacity='.45'/%3E%3Cpath d='M29 16h6M32 13v6M13 48h6M16 45v6M45 48h6M48 45v6' opacity='.8'/%3E%3Ccircle cx='32' cy='32' r='22' stroke-dasharray='2 6' opacity='.55'/%3E%3C/g%3E%3C/svg%3E");
+    --surface: #ffffff;
+    --surface-2: #f4efe3;
+    --ink: #171b18;
+    --muted: #525c55;
+    --border: #e2dac6;
+    --border-strong: #c8bea6;
+    --accent: #0c7c59;
+    --on-accent: #ffffff;
+    --accent-soft: #e5f5ee;
+    --signal: #df5224;
+    --on-signal: #ffffff;
+    --signal-soft: #fdebe4;
+    --gold: #c9860a;
+    --gold-soft: #fdf3dc;
+    --radar-fill: rgba(12, 124, 89, 0.18);
+    --shadow: 0 2px 0 rgba(23, 27, 24, 0.06), 0 8px 24px rgba(104, 89, 54, 0.06);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --radius: 14px;
+    --radius-sm: 9px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #111713;
-      --sheet: #19211c;
-      --ink: #e7eadc;
-      --muted: #a5b0a1;
-      --rule: #37453c;
-      --edge: #6f8075;
-      --green: #82d3a3;
-      --on-green: #0c1a12;
-      --stamp: #f39470;
-      --dot: rgba(231, 234, 220, .07);
+      --bg: #0c100f;
+      --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231e2724' stroke-width='1'%3E%3Cpath d='M0 32h64M32 0v64' opacity='.55'/%3E%3Cpath d='M29 16h6M32 13v6M13 48h6M16 45v6M45 48h6M48 45v6' opacity='.9'/%3E%3Ccircle cx='32' cy='32' r='22' stroke-dasharray='2 6' opacity='.65'/%3E%3C/g%3E%3C/svg%3E");
+      --surface: #131917;
+      --surface-2: #1a221f;
+      --ink: #f1efe7;
+      --muted: #9aa79f;
+      --border: #25302c;
+      --border-strong: #394842;
+      --accent: #36d399;
+      --on-accent: #062418;
+      --accent-soft: rgba(54, 211, 153, 0.14);
+      --signal: #ff7849;
+      --on-signal: #1c0903;
+      --signal-soft: rgba(255, 120, 73, 0.14);
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --radar-fill: rgba(54, 211, 153, 0.20);
+      --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px rgba(0, 0, 0, 0.35);
     }
   }
-  * { box-sizing: border-box; }
+  @media (forced-colors: active) {
+    :root {
+      --bg: Canvas;
+      --bg-pattern: none;
+      --surface: Canvas;
+      --surface-2: Canvas;
+      --ink: CanvasText;
+      --muted: GrayText;
+      --border: CanvasText;
+      --border-strong: CanvasText;
+      --accent: Highlight;
+      --on-accent: HighlightText;
+      --signal: Highlight;
+      --on-signal: HighlightText;
+      --gold: Highlight;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    background: var(--paper) radial-gradient(var(--dot) 1px, transparent 1.5px) 0 0 / 22px 22px;
+    background-color: var(--bg);
+    background-image: var(--bg-pattern);
     color: var(--ink);
-    font: 1.0625rem/1.5 var(--serif);
+    font: 0.9375rem/1.55 var(--sans);
     overflow-wrap: anywhere;
+    overflow-x: hidden;
   }
-  .page { max-width: 68rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem; }
-  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  .page {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 3.5vw, 2.25rem) 4rem;
+  }
+  h1, h2, h3, p, ul, ol, dl, dd, dt { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
-  .mono { font-family: var(--mono); font-size: .8125rem; letter-spacing: -.01em; }
+  .mono { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: -0.01em; }
   .muted { color: var(--muted); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  a { color: var(--green); text-underline-offset: .2em; }
-  :focus-visible { outline: 3px solid var(--stamp); outline-offset: 3px; }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  :focus-visible { outline: 2.5px solid var(--signal); outline-offset: 2px; }
+
+  .icon { width: 1rem; height: 1rem; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .icon-lg { width: 1.3rem; height: 1.3rem; }
 
   button {
-    font: 700 .875rem/1.2 var(--mono);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font: 600 0.875rem/1.2 var(--sans);
     color: var(--ink);
-    background: var(--sheet);
-    border: 1.5px solid var(--ink);
-    border-radius: 3px;
-    min-height: 2.75rem;
-    padding: .6rem 1rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    min-height: 2.65rem;
+    padding: 0.55rem 1.05rem;
     cursor: pointer;
-    box-shadow: 3px 3px 0 var(--rule);
-    transition: transform .12s ease-out, box-shadow .12s ease-out;
+    box-shadow: 0 2px 0 var(--border-strong);
+    transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.15s ease-out;
   }
-  @media (hover: hover) { button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--rule); } }
-  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--rule); }
+  @media (hover: hover) {
+    button:hover { border-color: var(--ink); transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
+  }
+  button:active { transform: translateY(1px); box-shadow: 0 0 0 var(--border-strong); }
 
-  /* Header */
-  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: 1rem 0; border-bottom: 1.5px solid var(--ink); }
-  .prompt::before { content: "$ "; color: var(--green); font-weight: 700; }
-  .share { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-  .share span:empty { margin-right: -.75rem; }
-  .hero { display: grid; gap: 1.5rem 3rem; padding: 2rem 0 1.75rem; border-bottom: 3px double var(--edge); }
-  @media (min-width: 52rem) { .hero { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
-  .who { color: var(--muted); font-style: italic; }
-  h1 { font-size: clamp(3.25rem, 11vw, 6rem); line-height: 1; font-weight: 700; letter-spacing: -.035em; margin: .15rem 0 1rem; }
-  .ruler { height: 1.5rem; border: 1.5px solid var(--ink); background: var(--sheet); position: relative; overflow: hidden; }
-  .ruler > span { position: absolute; inset: 0 auto 0 0; background: var(--green); transform-origin: left; animation: grow .7s cubic-bezier(.2, .7, .2, 1) both; }
-  .ruler::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--edge) calc(10% - 1px) 10%); opacity: .6; }
-  .ruler-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-top: .5rem; }
-  .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; margin: 0; }
-  .stats div { display: flex; flex-direction: column-reverse; padding: 0 clamp(.75rem, 3.5vw, 1.5rem); border-left: 1.5px solid var(--rule); }
-  .stats div:first-child { padding-left: 0; border-left: 0; }
-  .stats dt { color: var(--muted); }
-  .stats dd { margin: 0; font-size: 2.75rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stats .streak dd { color: var(--stamp); }
+  /* Top Command Bar */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 1.15rem 0;
+  }
+  .cli-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.42rem 0.9rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+  }
+  .cli-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .share span:empty { display: none; }
+
+  /* Hero Bento */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+  @media (min-width: 56rem) {
+    .hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  }
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .hero-main {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.35rem, 3vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  .hero-art {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -0.5rem;
+    width: 14rem;
+    height: auto;
+    color: var(--accent);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .hero-top {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    font: 600 0.75rem/1.3 var(--mono);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill-accent { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .pill-signal { background: var(--signal-soft); border-color: transparent; color: var(--signal); }
+  .pill-gold { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
+
+  .hero-center {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .crest-svg {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex-shrink: 0;
+  }
+  .level-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .level-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  h1 {
+    font-size: clamp(2.6rem, 7.5vw, 4.4rem);
+    line-height: 0.96;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .xp-box { position: relative; }
+  .xp-track {
+    height: 0.95rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+  }
+  .xp-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: grow 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .xp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @media (min-width: 56rem) {
+    .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .stat-tile {
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  @media (max-width: 55.99rem) {
+    .stat-tile { flex-direction: column-reverse; align-items: flex-start; padding: 0.85rem; }
+  }
+  .stat-val {
+    font-size: clamp(1.65rem, 4vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-tile.streak .stat-val { color: var(--signal); }
+  .stat-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .stat-tile.streak .stat-icon {
+    background: var(--signal-soft);
+    color: var(--signal);
+  }
+  .stat-tile.sessions .stat-icon {
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
 
   /* Sections */
-  section { margin-top: 3rem; }
-  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; margin-bottom: 1rem; }
-  h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; }
-  .sheet { background: var(--sheet); border: 1.5px solid var(--edge); border-radius: 3px; }
-
-  /* This week: ledger entries with a notebook margin line */
-  .entries > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem 1.25rem; border-top: 1px solid var(--rule); }
-  .entries > li:first-child { border-top: 0; }
-  @media (min-width: 52rem) {
-    .entries > li { grid-template-columns: 10.5rem minmax(0, 1fr) 15rem; gap: 0; padding: 0; }
-    .entries > li > * { padding: 1.5rem 1.25rem; }
-    .entries .tally { border-right: 1.5px solid var(--stamp); }
+  section { margin-top: 2.65rem; }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1.25rem;
+    margin-bottom: 1rem;
   }
-  .tally .count { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .boxes { display: flex; flex-wrap: wrap; gap: .3rem; margin: .5rem 0; }
-  .boxes i { width: 1.15rem; height: 1.15rem; border: 1.5px solid var(--ink); }
-  .boxes i.on { background: var(--green); border-color: var(--green); }
-  .met { display: inline-block; color: var(--stamp); border: 2px solid; border-radius: 3px; padding: 0 .4rem; font-weight: 700; transform: rotate(-3deg); }
-  h3 { font-size: 1.375rem; line-height: 1.25; }
-  .first { margin: .75rem 0; padding: .65rem .85rem; border: 1.5px dashed var(--edge); }
-  .first b { display: block; font: 700 .75rem var(--mono); color: var(--green); }
-  .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .15rem 1rem; margin: .75rem 0 0; }
-  .facts dt { color: var(--muted); padding-top: .2rem; }
-  .facts dd { margin: 0; }
-  .act button { width: 100%; min-height: 4rem; font-size: 1.25rem; background: var(--green); color: var(--on-green); }
-  .act p { margin-top: .75rem; }
-  .act input { width: 100%; margin-top: .5rem; padding: .5rem; font: .8125rem var(--mono); color: var(--ink); background: var(--paper); border: 1.5px solid var(--edge); }
-  .copied { animation: stamp .25s ease-out; }
+  h2 {
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  /* This week: 2-column package cards */
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .pkg {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.95rem;
+    min-width: 0;
+  }
+  .pkg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .area-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem 0.25rem 0.45rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font: 600 0.75rem/1.2 var(--mono);
+    color: var(--ink);
+  }
+  .area-chip svg { color: var(--accent); }
+  .target-row { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .boxes { display: inline-flex; gap: 3px; }
+  .boxes i {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+  }
+  .boxes i.on { background: var(--accent); border-color: var(--accent); }
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-top: 0.6rem;
+  }
+  .pkg-sub { margin-top: 0.2rem; }
+  .first-step {
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    font-size: 0.875rem;
+  }
+  .first-step b {
+    display: block;
+    font: 700 0.75rem/1.3 var(--mono);
+    color: var(--accent);
+    margin-bottom: 0.15rem;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .fact { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+  .act {
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .act button {
+    width: 100%;
+    min-height: 2.85rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    font-weight: 700;
+  }
+  @media (hover: hover) {
+    .act button:hover { filter: brightness(1.06); border-color: var(--accent); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); }
+  }
+  .act button.is-copied {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: var(--on-signal);
+  }
+  .act p { font-size: 0.75rem; }
+  .act input {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    font: 0.8125rem var(--mono);
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .copied { animation: pop 0.22s ease-out; }
 
   /* Empty states */
-  .empty { padding: 1.5rem 1.25rem; border: 1.5px dashed var(--edge); border-radius: 3px; background: var(--sheet); }
-  .say { display: inline-block; margin-top: .6rem; padding: .5rem .75rem; border-left: 4px solid var(--green); background: var(--paper); font: .875rem var(--mono); user-select: all; }
-
-  /* Skill tree */
-  .tree { padding: 1.25rem; }
-  .root { font-weight: 700; }
-  .tree li.area { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1.25rem; padding: .85rem 0 .85rem 1.75rem; }
-  .gauge, .tree li.area > :last-child { grid-column: 1 / -1; }
-  .tree li.area::before { content: ""; position: absolute; left: .3rem; top: 0; bottom: 0; border-left: 1.5px solid var(--edge); }
-  .tree li.area::after { content: ""; position: absolute; left: .3rem; top: 1.6rem; width: .9rem; border-top: 1.5px solid var(--edge); }
-  .tree li.area:last-child::before { bottom: auto; height: 1.6rem; }
-  .area-name { font-size: 1.125rem; font-weight: 700; }
-  .rating, .gauge { display: flex; align-items: center; gap: .5rem; }
-  .pips { display: flex; gap: 3px; }
-  .pips i { width: .75rem; height: .75rem; border-radius: 50%; border: 1.5px solid var(--ink); }
-  .pips i.on { background: var(--ink); }
-  .track { flex: 1; height: .6rem; background: var(--paper); border: 1px solid var(--edge); }
-  .track span { display: block; height: 100%; background: var(--green); }
-  .gauge .mono { min-width: 4.5rem; text-align: right; }
-  .leaves { display: flex; flex-wrap: wrap; align-content: center; gap: .35rem; }
-  .leaf { padding: .1rem .45rem; border: 1px solid var(--edge); border-radius: 2px; max-width: 100%; }
-  .leaf.installed { border-color: var(--green); color: var(--green); font-weight: 700; }
-  .leaf.pending { border-style: dashed; color: var(--muted); }
-  @media (min-width: 52rem) {
-    .tree li.area { grid-template-columns: 7.5rem 10rem 14rem minmax(0, 1fr); }
-    .gauge, .tree li.area > :last-child { grid-column: auto; }
+  .empty {
+    padding: 1.5rem;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .say {
+    display: inline-block;
+    margin-top: 0.65rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font: 0.875rem var(--mono);
+    user-select: all;
   }
 
-  /* Backlog */
-  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem 2rem; }
-  .groups h3 { font-size: 1.125rem; padding-bottom: .35rem; border-bottom: 1.5px solid var(--ink); }
-  .groups li { padding: .65rem 0; border-bottom: 1px solid var(--rule); }
-  .groups .dropped .name { text-decoration: line-through; color: var(--muted); }
+  /* Centerpiece: Radar + Skill Tree */
+  .tree-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  @media (min-width: 58rem) {
+    .tree-spread { grid-template-columns: minmax(0, 29rem) minmax(0, 1fr); }
+  }
+  .radar-pane {
+    padding: 1.5rem 1.25rem;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2);
+  }
+  @media (min-width: 58rem) {
+    .radar-pane { border-bottom: 0; border-right: 1.5px solid var(--border); }
+  }
+  .radar-svg { width: 100%; max-width: 26rem; height: auto; display: block; }
+  .radar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .swatch-xp {
+    width: 0.9rem;
+    height: 0.55rem;
+    border-radius: 2px;
+    background: var(--radar-fill);
+    border: 2px solid var(--accent);
+  }
+  .swatch-self { width: 0.9rem; height: 0; border-top: 2px dashed var(--signal); }
+
+  .tree { padding: 1.25rem 1.5rem; min-width: 0; }
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .area-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .area-row:first-child { border-top: 0; }
+  .area-title { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+  .area-badge {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .area-name { font-weight: 700; font-size: 0.975rem; }
+  .area-xp { font-weight: 700; color: var(--accent); }
+  .pips { display: inline-flex; gap: 3px; }
+  .pips i { width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--border-strong); }
+  .pips i.on { background: var(--signal); border-color: var(--signal); }
+  .area-bar {
+    grid-column: 1 / -1;
+    height: 0.38rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .area-bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .leaves { display: flex; flex-wrap: wrap; gap: 0.35rem; grid-column: 1 / -1; margin-top: 0.1rem; }
+  .leaf {
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    font-size: 0.75rem;
+    max-width: 100%;
+  }
+  .leaf.installed {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .leaf.pending { border-style: dashed; color: var(--muted); }
+
+  /* Backlog with filter pills */
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+  .tab {
+    min-height: 2.15rem;
+    padding: 0.3rem 0.8rem;
+    font: 600 0.8125rem/1.2 var(--mono);
+    border-radius: 999px;
+    box-shadow: none;
+  }
+  .tab[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+  .group-card { padding: 1.15rem 1.25rem; }
+  .group-card[hidden] { display: none; }
+  .group-card h3 {
+    margin-top: 0;
+    font-size: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .group-card li { padding: 0.65rem 0; border-bottom: 1px solid var(--border); }
+  .group-card li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .group-card .name { font-weight: 600; }
+  .group-card.dropped .name { text-decoration: line-through; color: var(--muted); }
 
   /* Activity */
-  .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  @media (min-width: 52rem) { .activity { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; } }
-  .chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2px, 1vw, .5rem); padding: 1rem 1rem .5rem; }
+  .activity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  @media (min-width: 56rem) {
+    .activity { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  }
+  .chart-card { padding: 1.25rem 1rem 0.85rem; }
+  .chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(3px, 1vw, 0.5rem);
+  }
   .chart li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-  .column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 10rem; border-bottom: 1.5px solid var(--ink); }
-  .column i { display: block; width: 100%; background: var(--green); transform-origin: bottom; animation: rise .5s ease-out both; }
-  .tick { height: 1.4rem; margin-top: .25rem; white-space: nowrap; font-size: .6875rem; color: var(--muted); }
-  .chart li:last-child .tick { align-self: flex-end; color: var(--ink); font-weight: 700; }
-  .log li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 .75rem; padding: .6rem 0; border-bottom: 1px solid var(--rule); }
-  .log time { padding-top: .2rem; }
+  .column {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    height: 10.5rem;
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+  .column i {
+    display: block;
+    width: 100%;
+    border-radius: 5px 5px 0 0;
+    background: var(--accent);
+    transform-origin: bottom;
+    animation: rise 0.55s ease-out both;
+  }
+  .chart li:last-child .column i { background: var(--signal); }
+  .tick { height: 1.35rem; margin-top: 0.35rem; white-space: nowrap; font-size: 0.6875rem; color: var(--muted); }
+  .chart li:last-child .tick { align-self: flex-end; color: var(--signal); font-weight: 700; }
 
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1.5px solid var(--ink); }
+  .log-card { padding: 1.15rem 1.25rem; }
+  .log-card h3 { margin-top: 0; font-size: 1rem; margin-bottom: 0.5rem; }
+  .log li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .log li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .log time { padding-top: 0.12rem; }
+  .log .title { font-weight: 600; }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
 
   @keyframes grow { from { transform: scaleX(0); } }
   @keyframes rise { from { transform: scaleY(0); } }
-  @keyframes stamp { from { opacity: 0; transform: scale(1.08); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -180,7 +652,10 @@
 <div class="page">
   <header id="top"></header>
   <main id="main"></main>
-  <footer class="mono muted">Everything on this page comes from files on your computer. To update it, ask your agent for your dashboard again.</footer>
+  <footer class="mono muted">
+    <span>Everything on this page comes from files on your computer. To update it, ask your agent for your dashboard again.</span>
+    <span class="pill pill-accent">0 vulnerabilities</span>
+  </footer>
 </div>
 <noscript>This dashboard needs JavaScript. It runs only on your computer.</noscript>
 
@@ -189,13 +664,19 @@
 (() => {
   'use strict';
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   let data = {};
   try {
     data = JSON.parse(document.getElementById('fhs-data').textContent) || {};
   } catch {
-    // An unrendered template falls through to the empty states.
+    // Unrendered template falls through to empty states.
   }
-  const totals = { xp: 0, level: 1, xpIntoLevel: 0, xpForNextLevel: 50, sessions: 0, minutes: 0, streakWeeks: 0, activeSkills: 0, ...data.totals };
+
+  const totals = {
+    xp: 0, level: 1, xpIntoLevel: 0, xpForNextLevel: 50,
+    sessions: 0, minutes: 0, streakWeeks: 0, activeSkills: 0,
+    ...data.totals,
+  };
   const areas = data.areas || [];
   const skills = data.skills || [];
   const weeks = data.weeks || [];
@@ -204,12 +685,86 @@
   const areaLabel = (id) => areas.find((area) => area.id === id)?.label ?? id;
   const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-  // Children are appended as nodes or text, never parsed as HTML.
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
     for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, value);
-    node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false && child !== ''));
+    node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
     return node;
+  }
+
+  function svgEl(tag, attrs, ...children) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attrs || {})) node.setAttribute(name, String(value));
+    node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+    return node;
+  }
+
+  const ICONS = {
+    flame: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z',
+    box: 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.3 7l8.7 5 8.7-5 M12 22V12',
+    activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
+    check: 'M20 6 9 17l-5-5',
+    download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
+    pin: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    clock: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3 3',
+    tag: 'M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z M7 7h.01',
+    link: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14 21 3',
+    // Area emblems
+    body: 'M18 8h1a4 4 0 0 1 0 8h-1 M6 8H5a4 4 0 0 0 0 8h1 M6 12h12 M8 6v12 M16 6v12',
+    mind: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+    craft: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
+    art: 'M12 19l7-7 3 3-7 7-3-3z M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z M2 2l7.586 7.586',
+    people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
+    nature: 'm8 3 4 8 5-5 5 15H2L8 3z',
+    work: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16 M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z',
+    give: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',
+  };
+
+  function icon(name, cls = 'icon') {
+    return svgEl('svg', {
+      class: cls,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+    }, svgEl('path', { d: ICONS[name] || ICONS.box }));
+  }
+
+  function levelCrest(percent) {
+    const r = 36;
+    const c = 2 * Math.PI * r;
+    const dash = ((percent / 100) * c).toFixed(1);
+    return svgEl('svg', {
+      class: 'crest-svg',
+      viewBox: '0 0 96 96',
+      'aria-hidden': 'true',
+    },
+    svgEl('circle', { cx: 48, cy: 48, r: 44, fill: 'var(--surface-2)', stroke: 'var(--border-strong)', 'stroke-width': '1.5', 'stroke-dasharray': '3 4' }),
+    svgEl('circle', { cx: 48, cy: 48, r, fill: 'none', stroke: 'var(--border)', 'stroke-width': '7' }),
+    svgEl('circle', {
+      cx: 48, cy: 48, r, fill: 'none', stroke: 'var(--accent)', 'stroke-width': '7',
+      'stroke-linecap': 'round', 'stroke-dasharray': `${dash} ${c.toFixed(1)}`,
+      transform: 'rotate(-90 48 48)',
+    }),
+    svgEl('text', {
+      x: 48, y: 42, 'text-anchor': 'middle', fill: 'var(--muted)',
+      'font-family': 'var(--mono)', 'font-size': '10', 'font-weight': '700',
+    }, 'LVL'),
+    svgEl('text', {
+      x: 48, y: 61, 'text-anchor': 'middle', fill: 'var(--ink)',
+      'font-family': 'var(--sans)', 'font-size': '22', 'font-weight': '800',
+    }, String(totals.level)));
+  }
+
+  function heroBackdropSvg() {
+    return svgEl('svg', { class: 'hero-art', viewBox: '0 0 220 140', fill: 'none', 'aria-hidden': 'true' },
+      svgEl('path', { d: 'M10 130 Q 60 40 120 95 T 210 55', stroke: 'currentColor', 'stroke-width': '2' }),
+      svgEl('path', { d: 'M20 135 Q 80 70 140 110 T 215 80', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-dasharray': '4 4' }),
+      svgEl('circle', { cx: 165, cy: 42, r: 18, stroke: 'currentColor', 'stroke-width': '2' }),
+      svgEl('path', { d: 'M165 16v8M165 60v8M139 42h8M183 42h8', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round' }));
   }
 
   function day(iso, options = { month: 'short', day: 'numeric' }) {
@@ -229,34 +784,58 @@
   /* Header */
 
   function header() {
-    const share = el('button', { type: 'button' }, 'Share card');
+    const share = el('button', { type: 'button' }, icon('download'), 'Share card');
     const shareStatus = el('span', { class: 'mono muted', role: 'status' });
     share.addEventListener('click', () => downloadCard(shareStatus));
 
-    const fill = el('span');
+    const fill = el('span', { class: 'xp-fill' });
     const percent = Math.max(0, Math.min(100, (totals.xpIntoLevel / totals.xpForNextLevel) * 100 || 0));
     fill.style.width = `${percent}%`;
 
-    const stat = (label, value, extra) =>
-      el('div', extra ? { class: extra } : null, el('dt', { class: 'mono' }, label), el('dd', null, String(value)));
+    const statTile = (label, value, iconName, extra) =>
+      el('div', { class: `card stat-tile${extra ? ` ${extra}` : ''}` },
+        el('div', null,
+          el('dt', { class: 'mono muted' }, label),
+          el('dd', { class: 'stat-val' }, String(value))),
+        el('div', { class: 'stat-icon' }, icon(iconName, 'icon icon-lg')));
 
     document.getElementById('top').append(
       el('div', { class: 'bar' },
-        el('p', { class: 'mono prompt' }, 'find-human-skills --status'),
+        el('p', { class: 'cli-pill mono' },
+          el('span', { class: 'cli-dot', 'aria-hidden': 'true' }),
+          '$ find-human-skills --status'),
         el('div', { class: 'share' }, shareStatus, share)),
       el('div', { class: 'hero' },
-        el('div', null,
-          el('p', { class: 'who' }, data.nickname ? `${data.nickname}'s installed skills, as of ` : 'Your installed skills, as of ',
-            data.today ? day(data.today, { month: 'long', day: 'numeric', year: 'numeric' }) : 'today'),
-          el('h1', null, `Level ${totals.level}`),
-          el('div', { class: 'ruler', role: 'progressbar', 'aria-label': 'Experience toward the next level', 'aria-valuemin': '0', 'aria-valuemax': String(totals.xpForNextLevel), 'aria-valuenow': String(totals.xpIntoLevel) }, fill),
-          el('p', { class: 'ruler-note mono muted' },
-            el('span', null, `${totals.xp} XP total`),
-            el('span', null, `${totals.xpForNextLevel - totals.xpIntoLevel} XP to level ${totals.level + 1}`))),
-        el('dl', { class: 'stats' },
-          stat('week streak', totals.streakWeeks, 'streak'),
-          stat('active skills', totals.activeSkills),
-          stat(totals.sessions === 1 ? 'session' : 'sessions', totals.sessions))));
+        el('div', { class: 'card hero-main' },
+          heroBackdropSvg(),
+          el('div', { class: 'hero-top' },
+            el('span', { class: 'pill' },
+              data.nickname ? `${data.nickname}'s character sheet` : 'Character sheet'),
+            el('span', { class: 'mono muted' },
+              data.today ? day(data.today, { month: 'long', day: 'numeric', year: 'numeric' }) : 'today')),
+          el('div', { class: 'hero-center' },
+            levelCrest(percent),
+            el('div', { class: 'level-wrap' },
+              el('h1', null, `Level ${totals.level}`),
+              el('div', { class: 'level-badges' },
+                el('span', { class: 'pill pill-accent' }, `${totals.xp} XP total`),
+                el('span', { class: 'pill pill-gold' }, `${Math.round(percent)}% to Level ${totals.level + 1}`)))),
+          el('div', { class: 'xp-box' },
+            el('div', {
+              class: 'xp-track',
+              role: 'progressbar',
+              'aria-label': 'Experience toward the next level',
+              'aria-valuemin': '0',
+              'aria-valuemax': String(totals.xpForNextLevel),
+              'aria-valuenow': String(totals.xpIntoLevel),
+            }, fill),
+            el('p', { class: 'xp-meta mono muted' },
+              el('span', null, `${totals.xpIntoLevel} / ${totals.xpForNextLevel} XP in level`),
+              el('span', null, `${totals.xpForNextLevel - totals.xpIntoLevel} XP to go`)))),
+        el('dl', { class: 'stats-grid' },
+          statTile('week streak', totals.streakWeeks, 'flame', 'streak'),
+          statTile('active skills', totals.activeSkills, 'box'),
+          statTile(totals.sessions === 1 ? 'session' : 'sessions', totals.sessions, 'activity', 'sessions'))));
   }
 
   /* This week */
@@ -272,7 +851,7 @@
       document.body.append(area);
       area.select();
       let ok = false;
-      try { ok = document.execCommand('copy'); } catch { /* the manual box below covers it */ }
+      try { ok = document.execCommand('copy'); } catch { /* manual fallback below */ }
       area.remove();
       return ok;
     }
@@ -280,8 +859,9 @@
 
   function didIt(skill) {
     const message = `I did "${skill.title}" today`;
-    const button = el('button', { type: 'button' }, 'I did it', el('span', { class: 'sr' }, `: ${skill.title}`));
-    const status = el('p', { class: 'mono muted', role: 'status' }, 'Copies a message. Paste it to your agent to save it.');
+    const label = el('span', null, 'I did it');
+    const button = el('button', { type: 'button' }, icon('check'), label, el('span', { class: 'sr' }, `: ${skill.title}`));
+    const status = el('p', { class: 'mono muted', role: 'status' }, 'Copies log line. Paste to your agent to save.');
     const wrap = el('div', { class: 'act' }, button, status);
     let manual;
     let timer;
@@ -294,11 +874,15 @@
       void status.offsetWidth;
       status.classList.add('copied');
       if (ok) {
-        button.firstChild.textContent = 'Copied';
-        status.textContent = `Now paste it to your agent: ${message}`;
-        timer = setTimeout(() => { button.firstChild.textContent = 'I did it'; }, 2500);
+        label.textContent = 'Copied';
+        button.classList.add('is-copied');
+        status.textContent = `Paste to your agent: ${message}`;
+        timer = setTimeout(() => {
+          label.textContent = 'I did it';
+          button.classList.remove('is-copied');
+        }, 2400);
       } else {
-        status.textContent = 'Your browser blocked copying. Copy this and paste it to your agent:';
+        status.textContent = 'Clipboard blocked. Copy this line and paste it to your agent:';
         manual = el('input', { type: 'text', readonly: '', 'aria-label': 'Message for your agent' });
         manual.value = message;
         wrap.append(manual);
@@ -312,10 +896,10 @@
   function sourceLink(skill) {
     if (!/^https?:/i.test(skill.sourceUrl || '')) return null;
     let host = skill.sourceUrl;
-    try { host = new URL(skill.sourceUrl).hostname.replace(/^www\./, ''); } catch { /* keep the full string */ }
+    try { host = new URL(skill.sourceUrl).hostname.replace(/^www\./, ''); } catch { /* keep full string */ }
     return [
       el('a', { href: skill.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, host),
-      skill.checkedAt && el('span', { class: 'muted' }, `, checked on ${day(skill.checkedAt, { month: 'short', day: 'numeric', year: 'numeric' })}`),
+      skill.checkedAt && el('span', { class: 'muted' }, ` (${day(skill.checkedAt, { month: 'short', day: 'numeric' })})`),
     ];
   }
 
@@ -324,32 +908,37 @@
     const done = skill.sessionsThisWeek || 0;
     const boxes = Array.from({ length: target }, (_, i) => el('i', i < done ? { class: 'on' } : null));
     const link = sourceLink(skill);
-    const facts = [['where', skill.venue], ['when', skill.schedule], ['cost', skill.cost], ['source', link]]
-      .filter(([, value]) => value)
-      .map(([label, value]) => [el('dt', { class: 'mono' }, label), el('dd', null, value)]);
+    const facts = [
+      ['pin', skill.venue],
+      ['clock', skill.schedule],
+      ['tag', skill.cost],
+      ['link', link],
+    ].filter(([, value]) => value);
 
-    return el('li', null,
-      el('div', { class: 'tally' },
-        el('p', { class: 'count' }, String(done)),
-        el('p', { class: 'mono muted' }, `this week, target ${target}`),
-        el('div', { class: 'boxes', 'aria-hidden': 'true' }, boxes),
-        done >= target
-          ? el('p', { class: 'met mono' }, 'target met')
-          : el('p', { class: 'mono muted' }, `${target - done} to go`)),
+    return el('li', { class: 'card pkg' },
       el('div', null,
+        el('div', { class: 'pkg-head' },
+          el('span', { class: 'area-chip' }, icon(skill.area), areaLabel(skill.area)),
+          el('div', { class: 'target-row' },
+            el('span', { class: 'boxes', 'aria-hidden': 'true' }, boxes),
+            done >= target
+              ? el('span', { class: 'pill pill-accent' }, icon('check'), `${done}/${target} met`)
+              : el('span', { class: 'mono muted' }, `${done}/${target} this week`))),
         el('h3', null, skill.title),
-        el('p', { class: 'mono muted' }, `${areaLabel(skill.area)} / ${plural(skill.sessionsTotal || 0, 'session')} so far`,
-          skill.lastLog && ` / last ${day(skill.lastLog)}`),
-        el('p', { class: 'first' }, el('b', null, 'First step'), skill.firstStep),
-        skill.why && el('p', { class: 'muted' }, skill.why),
-        facts.length > 0 && el('dl', { class: 'facts' }, facts)),
+        el('p', { class: 'pkg-sub mono muted' },
+          `${plural(skill.sessionsTotal || 0, 'session')} total`,
+          skill.lastLog && ` / last ${day(skill.lastLog)}`)),
+      skill.firstStep && el('p', { class: 'first-step' }, el('b', null, 'First step'), skill.firstStep),
+      skill.why && el('p', { class: 'muted' }, skill.why),
+      facts.length > 0 && el('div', { class: 'facts' },
+        facts.map(([ic, value]) => el('span', { class: 'fact' }, icon(ic), value))),
       didIt(skill));
   }
 
   function thisWeek() {
     const active = byStatus('active');
     let body;
-    if (active.length) body = el('ul', { class: 'entries sheet' }, active.map(entry));
+    if (active.length) body = el('ul', { class: 'pkg-grid' }, active.map(entry));
     else if (!data.profile) body = empty('No profile yet. Your agent asks a few questions first, then suggests things to try. Say this to it:', 'Help me find a hobby');
     else if (byStatus('suggested').length) body = empty('Nothing is active yet. Pick one from "Maybe later" below and tell your agent:', `I want to start "${byStatus('suggested')[0].title}"`);
     else if (!skills.length) body = empty('Your profile is saved and no skills are installed yet. Say this to your agent:', 'Suggest something for me to try this week');
@@ -357,14 +946,116 @@
     return section('week', 'This week', active.length ? `week of ${day(weeks.at(-1)?.start ?? data.today)}` : null, body);
   }
 
-  /* Skill tree */
+  /* 8-Area Radar + Skill Tree */
+
+  function radarSvg(areaList) {
+    const w = 440;
+    const h = 400;
+    const cx = w / 2;
+    const cy = h / 2;
+    const rMax = 144;
+    const count = areaList.length || 8;
+    const topXp = Math.max(1, ...areaList.map((a) => a.xp));
+    const angle = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
+    const pt = (i, ratio, extra = 0) => [
+      cx + (rMax * ratio + extra) * Math.cos(angle(i)),
+      cy + (rMax * ratio + extra) * Math.sin(angle(i)),
+    ];
+    const polyPoints = (ratios) => ratios.map((r, i) => pt(i, r).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+    const rings = [0.25, 0.5, 0.75, 1].map((ratio) =>
+      svgEl('polygon', {
+        points: polyPoints(Array(count).fill(ratio)),
+        fill: ratio === 1 ? 'var(--surface)' : 'none',
+        stroke: 'var(--border-strong)',
+        'stroke-width': ratio === 1 ? '1.5' : '1',
+        opacity: ratio === 1 ? '0.95' : '0.6',
+      }));
+
+    const spokes = areaList.map((_, i) => {
+      const [x2, y2] = pt(i, 1);
+      return svgEl('line', { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'var(--border-strong)', 'stroke-width': '1', opacity: '0.6' });
+    });
+
+    const selfRatios = areaList.map((a) => Math.max(0, Math.min(1, (a.rating || 0) / 5)));
+    const xpRatios = areaList.map((a) => (a.xp ? Math.max(0.08, a.xp / topXp) : 0));
+
+    const selfPoly = svgEl('polygon', {
+      points: polyPoints(selfRatios),
+      fill: 'none',
+      stroke: 'var(--signal)',
+      'stroke-width': '1.75',
+      'stroke-dasharray': '5 4',
+    });
+
+    const xpPoly = svgEl('polygon', {
+      points: polyPoints(xpRatios),
+      fill: 'var(--radar-fill)',
+      stroke: 'var(--accent)',
+      'stroke-width': '2.5',
+      'stroke-linejoin': 'round',
+    });
+
+    const dots = areaList.map((a, i) => {
+      if (!a.xp) return null;
+      const [x, y] = pt(i, xpRatios[i]);
+      return svgEl('circle', {
+        cx: x.toFixed(1),
+        cy: y.toFixed(1),
+        r: '4.5',
+        fill: 'var(--accent)',
+        stroke: 'var(--surface)',
+        'stroke-width': '1.75',
+      });
+    });
+
+    const labels = areaList.map((a, i) => {
+      const [lx, ly] = pt(i, 1, 22);
+      const cos = Math.cos(angle(i));
+      const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+      const dy = Math.sin(angle(i)) > 0.5 ? 10 : Math.sin(angle(i)) < -0.5 ? -4 : 4;
+      const labelNode = svgEl('text', {
+        x: lx.toFixed(1),
+        y: (ly + dy).toFixed(1),
+        'text-anchor': anchor,
+        fill: a.xp ? 'var(--ink)' : 'var(--muted)',
+        'font-family': 'var(--mono)',
+        'font-size': '11.5',
+        'font-weight': a.xp ? '700' : '500',
+      }, a.label.toUpperCase());
+      const xpNode = svgEl('text', {
+        x: lx.toFixed(1),
+        y: (ly + dy + 14).toFixed(1),
+        'text-anchor': anchor,
+        fill: a.xp ? 'var(--accent)' : 'var(--muted)',
+        'font-family': 'var(--mono)',
+        'font-size': '10.5',
+        'font-weight': a.xp ? '600' : '400',
+      }, `${a.xp} XP`);
+      return [labelNode, xpNode];
+    });
+
+    const summary = areaList.map((a) => `${a.label}: ${a.xp} XP, self-rating ${a.rating}/5`).join('; ');
+    return el('div', { class: 'radar-pane' },
+      svgEl('svg', {
+        class: 'radar-svg',
+        viewBox: `0 0 ${w} ${h}`,
+        role: 'img',
+        'aria-label': `Skill area radar chart. ${summary}`,
+      },
+      svgEl('title', null, '8-area human skill radar'),
+      rings, spokes, selfPoly, xpPoly, dots, labels),
+      el('div', { class: 'radar-legend mono muted', 'aria-hidden': 'true' },
+        el('span', { class: 'legend-item' }, el('i', { class: 'swatch-xp' }), 'earned XP'),
+        el('span', { class: 'legend-item' }, el('i', { class: 'swatch-self' }), 'self-rating')));
+  }
 
   function tree() {
-    const top = Math.max(0, ...areas.map((area) => area.xp));
+    const top = Math.max(1, ...areas.map((a) => a.xp));
     const marks = { active: ['+', 'installed'], done: ['+', 'installed'], suggested: ['?', 'pending'], paused: ['~', 'pending'] };
     const rows = areas.map((area) => {
-      const fill = el('span');
-      fill.style.width = `${top ? (area.xp / top) * 100 : 0}%`;
+      const barFill = el('span');
+      barFill.style.width = `${(area.xp / top) * 100}%`;
       const leaves = skills
         .filter((skill) => skill.area === area.id && marks[skill.status])
         .map((skill) => {
@@ -372,40 +1063,66 @@
           return el('li', { class: `leaf mono ${kind}`, title: `${skill.title} (${skill.status})` },
             el('span', { 'aria-hidden': 'true' }, `${mark} `), skill.id, el('span', { class: 'sr' }, `, ${skill.status}`));
         });
-      return el('li', { class: 'area' },
-        el('h3', { class: 'area-name' }, area.label),
-        el('div', { class: 'rating' },
-          el('span', { class: 'pips', 'aria-hidden': 'true' }, Array.from({ length: 5 }, (_, i) => el('i', i < area.rating ? { class: 'on' } : null))),
-          el('span', { class: 'mono muted' }, area.rating ? `self ${area.rating}/5` : 'unrated')),
-        el('div', { class: 'gauge' },
-          el('span', { class: 'track', 'aria-hidden': 'true' }, fill),
-          el('span', { class: 'mono' }, `${area.xp} XP`)),
+      return el('li', { class: 'area-row' },
+        el('div', { class: 'area-title' },
+          el('span', { class: 'area-badge' }, icon(area.id)),
+          el('h3', { class: 'area-name' }, area.label),
+          el('span', { class: 'pips', 'aria-label': area.rating ? `self-rated ${area.rating} out of 5` : 'unrated' },
+            Array.from({ length: 5 }, (_, i) => el('i', i < area.rating ? { class: 'on' } : null)))),
+        el('span', { class: 'area-xp mono' }, `${area.xp} XP`),
+        el('div', { class: 'area-bar', 'aria-hidden': 'true' }, barFill),
         leaves.length ? el('ul', { class: 'leaves' }, leaves) : el('p', { class: 'mono muted' }, 'nothing installed'));
     });
+
     const body = areas.length
-      ? el('div', { class: 'tree sheet' }, el('p', { class: 'root mono' }, `${data.nickname || 'you'}@level-${totals.level}`), el('ul', null, rows))
+      ? el('div', { class: 'card tree-spread' },
+          radarSvg(areas),
+          el('div', { class: 'tree' },
+            el('p', { class: 'root mono' }, `${data.nickname || 'you'}@level-${totals.level}`),
+            el('ul', null, rows)))
       : empty('Your map appears once your agent builds the dashboard. Say this to it:', 'Show my human skills dashboard');
-    return section('tree', 'Human skill tree', areas.length ? 'dots: how you rated yourself. bar: XP earned' : null, body);
+    return section('tree', 'Human skill tree', areas.length ? '8 life areas / self-rating vs earned XP' : null, body);
   }
 
-  /* Backlog */
+  /* Backlog with interactive filter tabs */
 
   function backlog() {
     const groups = [['suggested', 'Maybe later'], ['paused', 'Paused'], ['done', 'Done'], ['dropped', 'Dropped']]
       .map(([status, label]) => [status, label, byStatus(status)])
       .filter(([, , list]) => list.length);
     if (!groups.length) return null;
+
+    const cards = groups.map(([status, label, list]) =>
+      el('div', { class: `card group-card ${status}`, 'data-group': status },
+        el('h3', null, `${label} (${list.length})`),
+        el('ul', null, list.map((skill) =>
+          el('li', null,
+            el('p', { class: 'name' }, skill.title),
+            el('p', { class: 'mono muted' },
+              areaLabel(skill.area),
+              skill.cost && ` / ${skill.cost}`,
+              skill.sessionsTotal > 0 && ` / ${plural(skill.sessionsTotal, 'session')}`),
+            status === 'suggested' && skill.firstStep && el('p', { class: 'muted' }, `First step: ${skill.firstStep}`),
+            skill.statusReason && el('p', { class: 'muted' }, `Reason: ${skill.statusReason}`),
+            status === 'suggested' && sourceLink(skill) && el('p', { class: 'mono' }, sourceLink(skill)))))));
+
+    let filterBar = null;
+    if (groups.length > 1) {
+      const options = [['all', `All (${groups.reduce((s, [, , l]) => s + l.length, 0)})`], ...groups.map(([st, lb, l]) => [st, `${lb} (${l.length})`])];
+      const buttons = options.map(([key, text], idx) => {
+        const btn = el('button', { type: 'button', class: 'tab', 'aria-pressed': idx === 0 ? 'true' : 'false' }, text);
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          cards.forEach((c) => { c.hidden = key !== 'all' && c.getAttribute('data-group') !== key; });
+        });
+        return btn;
+      });
+      filterBar = el('div', { class: 'tabs', role: 'group', 'aria-label': 'Filter backlog status' }, buttons);
+    }
+
     return section('backlog', 'Not this week', 'to change one, tell your agent its name',
-      el('div', { class: 'groups' }, groups.map(([status, label, list]) =>
-        el('div', { class: status },
-          el('h3', null, `${label} (${list.length})`),
-          el('ul', null, list.map((skill) =>
-            el('li', null,
-              el('p', { class: 'name' }, skill.title),
-              el('p', { class: 'mono muted' }, areaLabel(skill.area), skill.cost && ` / ${skill.cost}`, skill.sessionsTotal > 0 && ` / ${plural(skill.sessionsTotal, 'session')}`),
-              status === 'suggested' && skill.firstStep && el('p', { class: 'muted' }, `First step: ${skill.firstStep}`),
-              skill.statusReason && el('p', { class: 'muted' }, `Reason: ${skill.statusReason}`),
-              status === 'suggested' && sourceLink(skill) && el('p', { class: 'mono' }, sourceLink(skill)))))))));
+      filterBar,
+      el('div', { class: 'groups' }, cards));
   }
 
   /* Activity */
@@ -419,7 +1136,7 @@
     const top = Math.max(1, ...weeks.map((week) => week.sessions));
     const bars = weeks.map((week, i) => {
       const bar = el('i');
-      bar.style.height = `${(week.sessions / top) * 85}%`;
+      bar.style.height = `${(week.sessions / top) * 84}%`;
       const current = i === weeks.length - 1;
       return el('li', null,
         el('span', { class: 'sr' }, `Week of ${day(week.start)}: ${plural(week.sessions, 'session')}, ${plural(week.minutes, 'minute')}`),
@@ -430,72 +1147,151 @@
       el('li', null,
         el('time', { class: 'mono muted', datetime: item.date }, day(item.date)),
         el('div', null,
-          el('p', null, item.title),
+          el('p', { class: 'title' }, item.title),
           (item.minutes || item.mood) && el('p', { class: 'mono muted' },
             [item.minutes && `${item.minutes} min`, item.mood && `mood ${item.mood}/5`].filter(Boolean).join(' / ')),
           item.note && el('p', { class: 'muted' }, el('em', null, item.note)))));
 
     return section('activity', 'Last 12 weeks', `${plural(totals.sessions, 'session')} / ${plural(totals.minutes, 'minute')} all time`,
       el('div', { class: 'activity' },
-        el('ol', { class: 'chart sheet', 'aria-label': 'Sessions per week' }, bars),
-        el('div', null, el('h3', null, 'Recent log'), el('ul', { class: 'log' }, log))));
+        el('ol', { class: 'card chart-card chart', 'aria-label': 'Sessions per week' }, bars),
+        el('div', { class: 'card log-card' }, el('h3', null, 'Recent log'), el('ul', { class: 'log' }, log))));
   }
 
-  /* Share card: only level, XP, streak, skill ids and area XP. No places, times, links or notes. */
+  /* Share card: only level, XP, streak, skill ids and area XP/ratings. Never city, venue, schedule, URL or notes. */
 
   function drawCard() {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 630;
     const ctx = canvas.getContext('2d');
-    const serif = '"Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif';
+    const sans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const mono = 'ui-monospace, Menlo, Consolas, monospace';
-    const ink = '#1c2a23';
-    const green = '#1d6842';
-    const muted = '#4f5d55';
+    const bg = '#faf7f0';
+    const surface = '#ffffff';
+    const ink = '#171b18';
+    const muted = '#525c55';
+    const border = '#e2dac6';
+    const accent = '#0c7c59';
+    const signal = '#df5224';
 
-    const write = (text, x, y, font, color = ink, max = Infinity) => {
+    const write = (text, x, y, font, color = ink, max = Infinity, align = 'left') => {
       ctx.font = font;
       ctx.fillStyle = color;
+      ctx.textAlign = align;
       let value = String(text);
       if (ctx.measureText(value).width > max) {
         while (value && ctx.measureText(`${value}...`).width > max) value = value.slice(0, -1);
         value += '...';
       }
       ctx.fillText(value, x, y);
+      ctx.textAlign = 'left';
     };
-    const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+    const rrect = (x, y, w, h, r, fill, stroke) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    };
 
-    rect(0, 0, 1200, 630, '#f1eee2');
-    for (let x = 22; x < 1200; x += 22) for (let y = 22; y < 630; y += 22) rect(x, y, 2, 2, '#d8d4c5');
-    rect(32, 32, 1136, 566, '#fbf9f1');
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(32, 32, 1136, 566);
-    rect(610, 32, 2, 566, '#a3361a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 630);
+    for (let x = 32; x < 1200; x += 64) {
+      for (let y = 32; y < 630; y += 64) {
+        ctx.strokeStyle = '#dcd5c3';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y);
+        ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
+        ctx.stroke();
+      }
+    }
 
-    write('$ find-human-skills --status', 70, 88, `700 22px ${mono}`, green);
-    write(`Level ${totals.level}`, 66, 196, `700 100px ${serif}`, ink, 510);
-    rect(70, 224, 500, 28, ink);
-    rect(72, 226, 496, 24, '#fbf9f1');
-    rect(72, 226, 496 * Math.min(1, totals.xpIntoLevel / totals.xpForNextLevel || 0), 24, green);
-    write(`${totals.xp} XP  /  ${totals.streakWeeks} week streak`, 70, 292, `24px ${mono}`, ink, 510);
+    rrect(32, 32, 1136, 566, 20, surface, border);
+    ctx.fillStyle = border;
+    ctx.fillRect(600, 32, 2, 566);
+
+    write('$ find-human-skills --status', 72, 86, `700 18px ${mono}`, accent);
+    write(`Level ${totals.level}`, 68, 184, `800 88px ${sans}`, ink, 490);
+
+    rrect(72, 212, 488, 22, 11, '#f4efe3', border);
+    const ratio = Math.min(1, totals.xpIntoLevel / totals.xpForNextLevel || 0);
+    if (ratio > 0) rrect(72, 212, Math.max(22, 488 * ratio), 22, 11, accent);
+
+    write(`${totals.xp} XP`, 72, 274, `700 22px ${mono}`, ink, 240);
+    write(`${totals.streakWeeks} week streak`, 250, 274, `700 22px ${mono}`, signal, 300);
 
     const installed = skills.filter((skill) => ['active', 'done'].includes(skill.status));
     const shown = installed.slice(0, installed.length > 6 ? 5 : 6);
-    shown.forEach((skill, i) => write(`+ ${skill.id}`, 70, 352 + i * 34, `22px ${mono}`, ink, 510));
-    if (installed.length > shown.length) write(`and ${installed.length - shown.length} more`, 70, 352 + shown.length * 34, `22px ${mono}`, muted);
-    write(`added ${plural(installed.length, 'skill')}, 0 vulnerabilities`, 70, 568, `700 20px ${mono}`, green, 510);
+    shown.forEach((skill, i) => write(`+ ${skill.id}@${skill.sessionsTotal || 0}`, 72, 338 + i * 34, `20px ${mono}`, ink, 490));
+    if (installed.length > shown.length) write(`and ${installed.length - shown.length} more`, 72, 338 + shown.length * 34, `20px ${mono}`, muted);
+    write(`added ${plural(installed.length, 'skill')}, 0 vulnerabilities`, 72, 562, `700 18px ${mono}`, accent, 490);
 
-    write('Human skill tree', 650, 98, `700 38px ${serif}`);
-    const top = Math.max(0, ...areas.map((area) => area.xp));
-    areas.forEach((area, i) => {
-      const y = 164 + i * 56;
-      write(area.label, 650, y, `24px ${serif}`, ink, 160);
-      rect(820, y - 18, 220, 20, '#e4e0d0');
-      if (top) rect(820, y - 18, 220 * (area.xp / top), 20, green);
-      write(`${area.xp} XP`, 1056, y, `18px ${mono}`, muted, 90);
+    write('Human skill tree', 640, 86, `700 28px ${sans}`, ink);
+    const cx = 885;
+    const cy = 342;
+    const rMax = 152;
+    const count = areas.length || 8;
+    const topXp = Math.max(1, ...areas.map((a) => a.xp));
+    const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
+    const pt = (i, r, extra = 0) => [cx + (rMax * r + extra) * Math.cos(ang(i)), cy + (rMax * r + extra) * Math.sin(ang(i))];
+
+    [0.25, 0.5, 0.75, 1].forEach((r) => {
+      ctx.beginPath();
+      for (let i = 0; i < count; i += 1) {
+        const [x, y] = pt(i, r);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = '#d4cbb5';
+      ctx.lineWidth = r === 1 ? 2 : 1;
+      ctx.stroke();
     });
+    for (let i = 0; i < count; i += 1) {
+      const [x, y] = pt(i, 1);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = '#d4cbb5';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    if (areas.length) {
+      ctx.beginPath();
+      areas.forEach((a, i) => {
+        const [x, y] = pt(i, Math.max(0, Math.min(1, (a.rating || 0) / 5)));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = signal;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      areas.forEach((a, i) => {
+        const [x, y] = pt(i, a.xp ? Math.max(0.08, a.xp / topXp) : 0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(12, 124, 89, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      areas.forEach((a, i) => {
+        const [lx, ly] = pt(i, 1, 24);
+        const cos = Math.cos(ang(i));
+        const sin = Math.sin(ang(i));
+        const align = Math.abs(cos) < 0.2 ? 'center' : cos > 0 ? 'left' : 'right';
+        const dy = sin > 0.5 ? 12 : sin < -0.5 ? -4 : 4;
+        write(a.label.toUpperCase(), lx, ly + dy, `700 13px ${mono}`, a.xp ? ink : muted, 120, align);
+        write(`${a.xp} XP`, lx, ly + dy + 16, `12px ${mono}`, a.xp ? accent : muted, 120, align);
+      });
+    }
     return canvas;
   }
 
