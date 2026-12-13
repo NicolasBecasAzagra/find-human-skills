@@ -25,6 +25,7 @@
     --leaf: #8bd67f;
     --manila: #f2dcae;
     --tangerine: #ff9a3c;
+    --copper: #e58a52;
     --display: 'FHS Display', 'Arial Black', 'Helvetica Neue', sans-serif;
     --text: 'FHS Text', 'Helvetica Neue', Arial, sans-serif;
     --pad: clamp(1.25rem, 4vw, 3rem);
@@ -121,7 +122,9 @@
   .when p:empty { display: none; }
   .about { display: flex; flex-direction: column; gap: 0.6rem; }
   .meta { font-size: 0.9375rem; }
-  .count { margin-top: auto; font: 400 clamp(2.75rem, 4.6vw, 4rem)/1 var(--display); }
+  .count { margin-top: auto; }
+  .count .big { font: 400 clamp(2.75rem, 4.6vw, 4rem)/1 var(--display); }
+  .count .tally { margin-top: 0.4rem; font-weight: 800; font-size: 1.1875rem; }
   .act { display: flex; flex-direction: column; gap: 0.6rem; }
   .act button { width: 100%; }
   .act button.is-copied { background: var(--white); color: var(--ink); }
@@ -134,7 +137,8 @@
     .solo .quest h3 { grid-column: 1; font-size: 3.5rem; }
     .solo .mark, .solo .when, .solo .about { grid-column: 1; }
     .solo .mark .icon { width: 9rem; height: 9rem; }
-    .solo .count { grid-column: 2; grid-row: 1 / 4; align-self: end; margin: 0; font-size: 6rem; }
+    .solo .count { grid-column: 2; grid-row: 1 / 4; align-self: end; margin: 0; }
+    .solo .count .big { font-size: 6rem; }
     .solo .act { grid-column: 2; grid-row: 4; align-self: start; }
   }
 
@@ -226,21 +230,33 @@
     .log li > .what, .log li > .note { grid-column: 2; grid-row: auto; }
   }
 
-  /* Achievements: big rubber stamps, unlocked first */
+  /* Achievements: collectible stamps. Each rank has its own shape and ink, the outer ring is the way to the next one. */
   .mint { background: var(--mint); }
   .badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.25rem; text-align: center; }
-  @media (min-width: 56rem) { .badges { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .badge { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; }
-  .stamp { display: grid; place-items: center; width: min(100%, 11rem); aspect-ratio: 1; margin-bottom: 0.75rem; border: 6px solid var(--ink); border-radius: 50%; background: var(--seal, var(--tomato)); outline: 2px solid var(--ink); outline-offset: -15px; transform: rotate(-7deg); }
-  .badge:nth-child(4n + 2) .stamp { --seal: var(--sunflower); transform: rotate(5deg); }
-  .badge:nth-child(4n + 3) .stamp { --seal: var(--pink); transform: rotate(-3deg); }
-  .badge:nth-child(4n) .stamp { --seal: var(--tangerine); transform: rotate(8deg); }
-  .stamp .icon { width: 56%; height: 56%; }
-  .badge.locked .stamp { background: none; border: 3px dashed var(--ink); outline: none; }
-  .badge.locked .stamp .icon { width: 40%; height: 40%; }
-  .badge h3 { font-size: clamp(1.15rem, 2.2vw, 1.75rem); }
-  .badge p { font-weight: 800; }
-  .badge.locked p { font-weight: 500; }
+  @media (min-width: 40rem) { .badges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .badges { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .badge { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; }
+  .badge h3 { font-size: clamp(1.1rem, 1.8vw, 1.5rem); }
+  .badge .rank { font-weight: 800; font-size: 1.1875rem; }
+  .stamp { display: block; width: min(100%, 11rem); height: auto; aspect-ratio: 1; margin-bottom: 0.75rem; color: var(--ink); --ring: var(--ink); }
+  .stamp .way { fill: none; stroke: var(--ring); stroke-width: 9; }
+  .stamp .rest { stroke-opacity: 0.2; }
+  .stamp .seal { fill: var(--seal); stroke: var(--edge, var(--ink)); stroke-width: 4; stroke-linejoin: round; }
+  .stamp .inner { fill: none; stroke: var(--line, var(--ink)); stroke-width: 3; }
+  .stamp .icon { fill: var(--glyph, var(--ink)); }
+  .tier-0 { --seal: none; }
+  .tier-0 .seal { stroke-width: 3; stroke-dasharray: 9 8; }
+  .tier-1 { --seal: var(--copper); }
+  .tier-2 { --seal: var(--white); }
+  .tier-3 { --seal: var(--sunflower); }
+  .tier-4 { --seal: var(--sky); }
+  .tier-5 { --seal: var(--ink); --glyph: var(--pink); --line: var(--pink); }
+  .spotlight { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.5rem; margin-bottom: 3rem; padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--cobalt); color: var(--white); }
+  .spotlight .stamp { width: min(100%, 13rem); margin: 0; --ring: var(--sunflower); --edge: var(--white); }
+  .spotlight .tier-0 { color: var(--white); --glyph: var(--white); --line: var(--white); }
+  .spotlight > div { flex: 1 1 14rem; min-width: 0; }
+  .spotlight h3 { font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.05; }
+  .spotlight p { margin-top: 0.5rem; font-size: 1.25rem; }
 
   /* Not this week */
   .rose { background: var(--pink); }
@@ -266,6 +282,18 @@
   footer { padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; border-top: 4px solid var(--white); font-size: 0.9375rem; }
   footer p { max-width: 40rem; }
   noscript { display: block; padding: 2rem; }
+
+  /* Share card preview */
+  body:has(dialog[open]) { overflow: hidden; }
+  dialog { width: min(58rem, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); padding: 0; border: 4px solid var(--white); background: var(--cobalt); color: var(--white); overflow: auto; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgb(20 22 58 / 0.85); }
+  .sheet { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+  .sheet h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+  .sheet img { display: block; width: 100%; height: auto; border: 3px solid var(--white); }
+  .choices { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .blue .choices .quiet { background: transparent; color: var(--white); }
+  @media (hover: hover) { .blue .choices .quiet:hover { background: var(--white); color: var(--ink); } }
+  .sheet [role="status"]:empty { display: none; }
 
   /* Celebration */
   .toast {
@@ -302,6 +330,8 @@
     .radar .casing { stroke: Canvas; }
     .radar .axis-icon { fill: CanvasText; }
     .disc { forced-color-adjust: none; }
+    .stamp { forced-color-adjust: none; }
+    .spotlight, dialog { border: 2px solid CanvasText; }
     .key-xp { forced-color-adjust: none; background: Highlight; }
     .key-self { border-color: CanvasText; }
   }
@@ -428,13 +458,13 @@
     if (active.every(isMet)) return 'Every target for this week is done';
     const planned = active.reduce((sum, skill) => sum + (skill.weeklyTarget || 1), 0);
     const completed = active.reduce((sum, skill) => sum + Math.min(skill.sessionsThisWeek || 0, skill.weeklyTarget || 1), 0);
-    return `${completed} of ${planned} sessions done this week`;
+    return `${completed} of ${plural(planned, 'session')} done this week`;
   }
 
   function header() {
     const share = el('button', { type: 'button' }, 'Share card');
     const shareStatus = el('span', { role: 'status' });
-    share.addEventListener('click', () => downloadCard(shareStatus));
+    share.addEventListener('click', () => previewCard(share, shareStatus));
 
     document.getElementById('top').append(
       el('div', { class: 'bar pad' },
@@ -532,6 +562,17 @@
     ];
   }
 
+  // Never "2 of 1": once the target is reached the block says Done, and anything above it is counted as extra.
+  function tally(done, target) {
+    const met = done >= target;
+    const line = !met ? [`${target - done} to go`, el('span', { class: 'sr' }, ' this week')]
+      : done === target ? `${done} of ${target} this week`
+        : `${target} of ${target}, plus ${done - target} extra`;
+    return el('div', { class: 'count' },
+      el('p', { class: 'big' }, met ? 'Done' : `${done} of ${target}`),
+      el('p', { class: 'tally' }, line));
+  }
+
   function entry(skill) {
     const target = skill.weeklyTarget || 1;
     const done = skill.sessionsThisWeek || 0;
@@ -551,7 +592,7 @@
         el('p', { class: 'meta' },
           `${areaLabel(skill.area)}, ${plural(skill.sessionsTotal || 0, 'session')} total`,
           skill.lastLog && `, last ${day(skill.lastLog)}`)),
-      el('p', { class: 'count' }, `${done} of ${target}`, el('span', { class: 'sr' }, isMet(skill) ? ' this week, target met' : ' this week')),
+      tally(done, target),
       didIt(skill));
   }
 
@@ -675,31 +716,61 @@
     return section('tree', 'Human skill tree', 'areas-band band pad blue', body);
   }
 
-  /* Achievements: every one is computed from logged data, nothing is stored or invented. */
+  /* Achievements: tracks, ranks and progress all come from the script; this only prints them. */
+
+  const points = (count, outer, inner) => Array.from({ length: count * 2 }, (_, i) => {
+    const radius = i % 2 ? inner : outer;
+    const theta = (i * Math.PI) / count;
+    return `${(100 + radius * Math.sin(theta)).toFixed(1)},${(100 - radius * Math.cos(theta)).toFixed(1)}`;
+  }).join(' ');
+
+  // Bronze is a disc, Silver adds a ring, Gold is scalloped, Platinum is a star burst, Diamond is solid ink.
+  function stamp(badge) {
+    const tier = Math.min(5, badge.tier);
+    const disc = (cls, r) => svgEl('circle', { class: cls, cx: 100, cy: 100, r });
+    const burst = (count, outer, inner) => svgEl('polygon', { class: 'seal', points: points(count, outer, inner) });
+    const seal = [
+      () => [disc('seal', 76)],
+      () => [disc('seal', 76)],
+      () => [disc('seal', 76), disc('inner', 65)],
+      () => [burst(20, 80, 72), disc('inner', 62)],
+      () => [burst(12, 82, 66), disc('inner', 58)],
+      () => [burst(24, 82, 70), disc('inner', 62), disc('inner', 55)],
+    ][tier]();
+    const arc = disc('way', 93);
+    arc.setAttribute('pathLength', '100');
+    arc.setAttribute('stroke-dasharray', `${(badge.progress * 100).toFixed(1)} 100`);
+    arc.setAttribute('transform', 'rotate(-90 100 100)');
+    return svgEl('svg', { class: `stamp tier-${tier}`, viewBox: '0 0 200 200', 'aria-hidden': 'true', focusable: 'false' },
+      disc('way rest', 93),
+      badge.progress > 0 && arc,
+      seal,
+      icon(tier ? badge.iconPath : data.icons?.['lock-key'], { x: 62, y: 62, width: 76, height: 76 }));
+  }
+
+  function progressText({ id, value, next, unit }) {
+    if (id === 'level') return `level ${value} of ${next}`;
+    return `${value} of ${next} ${next === 1 ? unit.replace(/(session|hour|target|note)s/, '$1') : unit}`;
+  }
 
   function achievements() {
-    let run = 0;
-    const longest = Math.max(totals.streakWeeks, ...weeks.map((week) => (run = week.sessions > 0 ? run + 1 : 0)));
-    const touched = areas.filter((area) => area.xp > 0).length;
-    const targets = byStatus('active').filter((skill) => (skill.sessionsThisWeek || 0) >= (skill.weeklyTarget || 1)).length;
-    const list = [
-      ['footprints', 'First session', totals.sessions, 1, 'Log 1 session'],
-      ['target', 'Target hit', targets, 1, 'Meet one weekly target'],
-      ['medal', '10 sessions', totals.sessions, 10, 'Log 10 sessions'],
-      ['fire', '4-week streak', longest, 4, 'Log a session 4 weeks in a row'],
-      ['clock', '10 hours', Math.floor(totals.minutes / 60), 10, 'Log 10 hours of sessions'],
-      ['compass', '5 areas touched', touched, 5, 'Log sessions in 5 different areas'],
-      ['trophy', '50 sessions', totals.sessions, 50, 'Log 50 sessions'],
-      ['crown', 'All 8 areas', touched, 8, 'Log sessions in all 8 areas'],
-    ].map(([seal, name, value, goal, how]) => ({ seal, name, value: Math.min(value, goal), goal, how, earned: value >= goal }));
-    list.sort((a, b) => Number(b.earned) - Number(a.earned));
+    const list = data.achievements || [];
+    if (!list.length) return null;
+    const closest = [...list].sort((a, b) => b.progress - a.progress)[0];
 
     return section('badges', 'Achievements', 'band pad light mint',
+      closest.progress > 0 && el('div', { class: 'spotlight blue' },
+        stamp(closest),
+        el('div', null,
+          el('h3', null, 'Almost there'),
+          el('p', null, el('b', null, closest.title)),
+          el('p', null, progressText(closest)))),
       el('ul', { class: 'badges' }, list.map((badge) =>
-        el('li', { class: `badge${badge.earned ? '' : ' locked'}` },
-          el('span', { class: 'stamp', 'aria-hidden': 'true' }, icon(data.icons?.[badge.earned ? badge.seal : 'lock-key'])),
-          el('h3', null, badge.name),
-          el('p', null, badge.earned ? 'Unlocked' : `${badge.how} (${badge.value} of ${badge.goal})`)))));
+        el('li', { class: 'badge' },
+          stamp(badge),
+          el('h3', null, badge.title),
+          el('p', { class: 'rank' }, badge.rank),
+          el('p', null, progressText(badge))))));
   }
 
   /* Backlog with interactive filter tabs */
@@ -866,7 +937,8 @@
     while (measure > 400 && wrap(headline(), measure - 24).length === count) measure -= 24;
     lines = wrap(headline(), measure);
     lines.forEach((line, i) => write(line, 46, 142 + i * size * 1.05, display(size)));
-    write(`Level ${totals.level}. ${totals.xp} XP. ${totals.streakWeeks} week streak.`, 48, 280, text(28));
+    const ranks = (data.achievements || []).reduce((sum, badge) => sum + badge.tier, 0);
+    write(`Level ${totals.level}. ${totals.xp} XP. ${totals.streakWeeks} week streak.${ranks ? ` ${plural(ranks, 'rank')} earned.` : ''}`, 48, 280, text(28));
 
     const installed = skills.filter((skill) => ['active', 'done'].includes(skill.status));
     const shown = installed.slice(0, installed.length > 4 ? 3 : 4).map((skill) => ({
@@ -959,26 +1031,64 @@
     stroke(sun, 4, [8, 6]);
   }
 
-  async function downloadCard(status) {
+  // Preview first: nothing is saved or copied until the person asks for it.
+  async function previewCard(opener, status) {
+    if (opener.getAttribute('aria-busy') === 'true') return;
+    opener.setAttribute('aria-busy', 'true');
     status.textContent = 'Drawing your card...';
-    const fail = () => { status.textContent = 'Could not create the image. Ask your agent for your card instead.'; };
     try {
       // Canvas does not wait for web fonts by itself; a failed load falls back to system faces.
       await Promise.all(['400 40px "FHS Display"', '500 20px "FHS Text"', '800 20px "FHS Text"']
         .map((font) => document.fonts.load(font).catch(() => [])));
-      drawCard().toBlob((blob) => {
-        if (!blob) return fail();
-        const url = URL.createObjectURL(blob);
-        const link = el('a', { href: url, download: 'human-skills-card.png' });
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        status.textContent = 'Saved to your downloads.';
-      }, 'image/png');
+      const blob = await new Promise((resolve) => drawCard().toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('empty canvas');
+      openPreview(blob, opener);
+      status.textContent = '';
     } catch {
-      fail();
+      status.textContent = 'Could not create the image. Ask your agent for your card instead.';
+    } finally {
+      opener.removeAttribute('aria-busy');
     }
+  }
+
+  function openPreview(blob, opener) {
+    const url = URL.createObjectURL(blob);
+    const note = el('p', { role: 'status' });
+    const save = el('button', { type: 'button' }, 'Save image');
+    const copyImage = el('button', { type: 'button' }, 'Copy image');
+    const close = el('button', { type: 'button', class: 'quiet' }, 'Close');
+    const dialog = el('dialog', { class: 'blue', 'aria-labelledby': 'share-title' },
+      el('div', { class: 'sheet' },
+        el('h2', { id: 'share-title' }, 'Share card'),
+        el('img', { src: url, width: '1200', height: '630', alt: `Your share card: ${headline()}. Level ${totals.level}, ${totals.xp} XP.` }),
+        el('div', { class: 'choices' }, save, copyImage, close),
+        note));
+
+    save.addEventListener('click', () => {
+      const link = el('a', { href: url, download: 'find-human-skills.png' });
+      dialog.append(link);
+      link.click();
+      link.remove();
+      note.textContent = 'Saved to your downloads.';
+    });
+    copyImage.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        note.textContent = 'Image copied.';
+      } catch {
+        note.textContent = 'This browser would not copy the image. Use Save image, or right-click the picture to copy it.';
+      }
+    });
+    close.addEventListener('click', () => dialog.close());
+    // The sheet fills the dialog, so a click that lands on the dialog itself is on the backdrop.
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      URL.revokeObjectURL(url);
+      opener.focus();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   header();

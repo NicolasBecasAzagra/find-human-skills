@@ -6,5 +6,7 @@
 - Nine-round tap-to-select interview that builds a detailed human profile.
 - Verified recommendations, 30-day plan and check-in review.
 - Local progress tracking with XP, levels and weekly streaks.
+- Ten endless achievement tracks, announced when unlocked.
+- Share card preview with save and copy.
 - Icon catalogue matched to each activity, with custom drawings when nothing fits.
 - Self-contained poster-style dashboard with a shareable card.

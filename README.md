@@ -62,7 +62,7 @@ Type `/find-human-skills` (as a plugin: `/find-human-skills:find-human-skills`),
 | "I went climbing today" | Logged, XP and streak updated |
 | "check in" | Finds what is stuck and swaps it |
 | "show my dashboard" | Opens your dashboard |
-| "share my card" | Progress card with no location data |
+| "share my card" | Text progress card with no location data (the dashboard makes an image) |
 | "forget me" | Deletes your data |
 
 ## How it picks
