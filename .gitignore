@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+*.log
+.env
+.env.*
+.find-human-skills/
+data.json
+data.json.bak

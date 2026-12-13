@@ -1,0 +1,15 @@
+{
+  "name": "find-human-skills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "find-skills, but for you.",
+  "license": "MIT",
+  "author": "NicolasBecasAzagra",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint.mjs",
+    "check": "npm run lint && npm test"
+  }
+}
