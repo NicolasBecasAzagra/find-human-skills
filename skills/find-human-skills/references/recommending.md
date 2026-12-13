@@ -1,0 +1,87 @@
+# Recommending
+
+## 1. Diagnose
+
+Before searching, write down (for yourself and, briefly, for the user):
+
+- The **gaps**: low-rated areas that serve a stated goal. A low rating the user does not care about is not a gap.
+- The **levers**: things they already enjoy that can carry them into a gap (likes music, needs people: choir).
+- The **limits**: hours, money, travel, energy, constraints, age.
+
+One activity that covers two areas beats two activities.
+
+## 2. Search
+
+Search in the local language and in the user's language. Go past the first page of ads and aggregators: the best options rarely buy search placement.
+
+| Channel | Query idea |
+|---|---|
+| Council and civic centres | `<city> civic centre courses <activity> <year>` |
+| Public libraries | `<city> library activities workshops` |
+| Municipal sport | `<city> municipal sports classes adults` |
+| Clubs and associations | `<city> <activity> club OR association beginners` |
+| Adult education | `<city> adult education evening <topic>` |
+| Universities | `<city> university extension courses open to public` |
+| Volunteering | `<city> volunteering <cause>` |
+| Free recurring events | `<city> parkrun OR repair cafe OR community garden OR open mic OR language exchange` |
+| Private studios | `<neighbourhood> <activity> beginners class` |
+
+Look for at least one free option before proposing a paid one. Do not scrape sites that forbid automated access.
+
+## 3. Verify
+
+For every specific place, open its page and check:
+
+- It exists and the page is current (this season, not an old archive).
+- It accepts this person (age, level, open enrolment).
+- Where, when and how much. If a detail is missing, say "not listed", never guess.
+
+If you opened a current page showing it operates, save it as `kind: "place"` (or `"online"`) with `sourceUrl` and `checkedAt` set to today, so the link reaches the dashboard. Unknown openings or times do not demote it: set `schedule` to "not listed, ask first" and make asking the `firstStep`.
+
+Use `kind: "activity"` with no venue when you could not open a page, or the only page is stale (more than a year old with no sign of current activity). Do not stop at one dead end: try another search channel before settling for an unverified pick.
+
+## 4. Score
+
+Score candidates from 0 to 2 on each line and pick the highest, then check the mix.
+
+| Criterion | 2 points means |
+|---|---|
+| Goal fit | Directly serves a stated goal |
+| Enjoyment | Builds on something they like, avoids what they hate |
+| Friction | Close, easy to join, no expensive gear |
+| Budget and time | Comfortably inside both |
+| People | Same faces every week (that is how friendships happen) |
+| Growth | Has a visible next level |
+
+## 5. Portfolio
+
+Present exactly three, each with a different job:
+
+1. **Easy win**: almost no friction, can start this week.
+2. **Stretch**: slightly outside `comfortZone`, the one that changes something.
+3. **Connector**: recurring, same group of people.
+
+Plus one **side quest**: free, under 30 minutes, doable today, no booking.
+
+Never exceed the user's weekly hours when the three are added up.
+
+## 6. Thirty-day plan
+
+| Week | Goal |
+|---|---|
+| 1 | Do the first step of each, attend one thing |
+| 2 | Repeat what felt good |
+| 3 | Talk to one person there |
+| 4 | Check in: keep, swap or level up |
+
+## Saving
+
+Titles are short and generic ("Wheel pottery", not the studio or the city): they appear on the share card.
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/human.mjs" add <<'FHS_JSON'
+[{"title":"Evening walk, new street","area":"nature","kind":"activity","why":"Zero cost way to get outside after work","firstStep":"Walk 20 minutes and turn somewhere you never turn","weeklyTarget":2,"status":"active","cost":{"period":"free"}}]
+FHS_JSON
+```
+
+For a `place`, add `venue`, `schedule`, `sourceUrl`, `checkedAt` (today, `YYYY-MM-DD`) and `cost` (`{"amount":30,"period":"month"}`; periods: `free`, `once`, `session`, `month`). Take every one of those values from the page you opened.
