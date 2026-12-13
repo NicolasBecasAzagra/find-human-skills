@@ -1,5 +1,6 @@
 {
   "name": "find-human-skills",
+  "description": "find-skills, but for you: verified local hobbies, classes and habits, with a progress dashboard.",
   "owner": { "name": "NicolasBecasAzagra" },
   "plugins": [
     {

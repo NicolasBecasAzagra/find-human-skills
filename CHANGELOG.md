@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-13)
 
 - Online courses and communities alongside local options.
 - Nine-round tap-to-select interview that builds a detailed human profile.

@@ -2,8 +2,18 @@
   "name": "find-human-skills",
   "version": "0.1.0",
   "description": "find-skills, but for you: verified local hobbies, classes and habits, with a progress dashboard.",
-  "author": { "name": "NicolasBecasAzagra", "url": "https://github.com/NicolasBecasAzagra" },
+  "author": {
+    "name": "NicolasBecasAzagra",
+    "url": "https://github.com/NicolasBecasAzagra"
+  },
   "homepage": "https://github.com/NicolasBecasAzagra/find-human-skills",
   "license": "MIT",
-  "keywords": ["hobbies", "personal-growth", "agent-skills", "dashboard"]
+  "keywords": [
+    "hobbies",
+    "personal-growth",
+    "agent-skills",
+    "dashboard"
+  ],
+  "repository": "https://github.com/NicolasBecasAzagra/find-human-skills",
+  "icon": "./.claude-plugin/icon.png"
 }
