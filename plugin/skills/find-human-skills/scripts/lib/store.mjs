@@ -6,9 +6,7 @@ import { join } from 'node:path';
 
 export const SCHEMA_VERSION = 1;
 
-export function dataDir(env = process.env) {
-  return env.FIND_HUMAN_SKILLS_HOME || join(homedir(), '.find-human-skills');
-}
+export const dataDir = () => join(homedir(), '.find-human-skills');
 
 export const emptyData = () => ({ version: SCHEMA_VERSION, profile: null, skills: [], logs: [] });
 

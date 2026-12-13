@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Command line used by the agent. Writes take JSON on stdin so user text never reaches the shell.
 
 import { spawn } from 'node:child_process';
@@ -79,9 +78,8 @@ const json = (value) => JSON.stringify(value, null, 2);
 
 const WRITES = new Set(['profile', 'add', 'log', 'set-status', 'forget']);
 
-export function run(argv, { env = process.env, input = () => readFileSync(0, 'utf8'), today = localToday(), open = openFile } = {}) {
+export function run(argv, { dir = dataDir(), input = () => readFileSync(0, 'utf8'), today = localToday(), open = openFile } = {}) {
   const [command, ...flags] = argv;
-  const dir = dataDir(env);
 
   // Read stdin before locking so a slow producer does not hold the lock.
   const body = ['profile', 'add', 'log', 'set-status'].includes(command) ? input() : '';

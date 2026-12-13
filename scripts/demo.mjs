@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { run } from '../plugin/skills/find-human-skills/scripts/human.mjs';
 import { addDays } from '../plugin/skills/find-human-skills/scripts/lib/stats.mjs';
 
-const env = { FIND_HUMAN_SKILLS_HOME: mkdtempSync(join(tmpdir(), 'fhs-demo-')) };
+const dir = mkdtempSync(join(tmpdir(), 'fhs-demo-'));
 const now = new Date().toISOString().slice(0, 10);
-const call = (argv, body, today = now) => run(argv, { env, today, input: () => JSON.stringify(body), ...(argv.includes('--no-open') || argv[0] !== 'dashboard' ? { open: () => {} } : {}) });
+const call = (argv, body, today = now) => run(argv, { dir, today, input: () => JSON.stringify(body), ...(argv.includes('--no-open') || argv[0] !== 'dashboard' ? { open: () => {} } : {}) });
 const start = addDays(now, -69);
 const source = { sourceUrl: 'https://example.org/demo', checkedAt: start };
 

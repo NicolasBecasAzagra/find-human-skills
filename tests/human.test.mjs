@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
@@ -32,7 +32,7 @@ afterEach(() => rmSync(home, { recursive: true, force: true }));
 
 const cli = (command, body, today = TODAY) =>
   run([command].flat(), {
-    env: { FIND_HUMAN_SKILLS_HOME: home },
+    dir: home,
     input: () => (body === undefined ? '' : JSON.stringify(body)),
     today,
     open: () => assert.fail('tests must not open a browser'),
@@ -296,6 +296,11 @@ test('the plugin folder stays submittable', () => {
   assert.equal(manifest.version, JSON.parse(read('package.json')).version);
   assert.ok(existsSync(new URL('../plugin/README.md', import.meta.url)));
   assert.doesNotMatch(read('plugin/skills/find-human-skills/SKILL.md'), /^allowed-tools:/m);
+  const scripts = new URL('../plugin/skills/find-human-skills/scripts/', import.meta.url);
+  for (const file of readdirSync(scripts, { recursive: true }).filter((name) => name.endsWith('.mjs'))) {
+    const source = readFileSync(new URL(file, scripts), 'utf8');
+    assert.doesNotMatch(source, /process\.env|^#!/, file);
+  }
 });
 
 test('slugs are unique and never empty', () => {
