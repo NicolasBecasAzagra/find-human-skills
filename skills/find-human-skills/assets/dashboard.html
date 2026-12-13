@@ -171,25 +171,8 @@
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
   .tools [role="status"]:empty { display: none; }
 
-  /* Lockfile marquee */
-  .lockfile {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-    padding: 0.15rem 0.35rem 0.15rem 0;
-    border-block: 1px solid var(--line);
-  }
-  .marquee { flex: 1; min-width: 0; overflow: hidden; }
-  .track { display: flex; width: max-content; animation: slide 40s linear infinite; }
-  .track ul { display: flex; flex-shrink: 0; }
-  .track li { padding-right: 2rem; white-space: nowrap; color: var(--muted); }
-  .track li b { color: var(--accent-text); font-weight: 700; }
-  @media (hover: hover) { .marquee:hover .track { animation-play-state: paused; } }
-  .lockfile button { min-height: 2.25rem; padding: 0.25rem 0.7rem; border-color: transparent; background: none; color: var(--muted); }
-  /* Without the pause button the beam stops by itself. */
-  header:not(:has(.lockfile)) .level::before { animation-iteration-count: 2; }
-  [data-motion="paused"] .track, [data-motion="paused"] .level::before { animation-play-state: paused; }
+  /* The level beam runs twice and stops. */
+  .level::before { animation-iteration-count: 2; }
 
   /* Hero bento */
   .hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
@@ -482,10 +465,6 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .track { width: auto; }
-    .track ul { flex-wrap: wrap; flex-shrink: 1; min-width: 0; row-gap: 0.25rem; padding: 0.55rem 0; }
-    .track li { white-space: normal; }
-    .track ul[aria-hidden], .track li.again, .lockfile button { display: none; }
   }
 </style>
 </head>
@@ -677,26 +656,6 @@
     return button;
   }
 
-  // Installed skills, lockfile style. Repeated so the loop has no gap; copies are hidden from readers.
-  function lockfile() {
-    const installed = skills.filter((skill) => ['active', 'done'].includes(skill.status));
-    if (!installed.length) return null;
-    const repeat = Math.ceil(8 / installed.length);
-    const list = (copy) => el('ul', copy ? { class: 'mono', 'aria-hidden': 'true' } : { class: 'mono', 'aria-label': 'Installed skills' },
-      Array.from({ length: repeat }, (_, round) => installed.map((skill) =>
-        el('li', !copy && round ? { 'aria-hidden': 'true', class: 'again' } : null,
-          el('b', null, '+ '), `${skill.id}@${skill.sessionsTotal || 0}`))));
-    const pause = el('button', { type: 'button' }, 'Pause motion');
-    pause.addEventListener('click', () => {
-      const paused = document.documentElement.dataset.motion !== 'paused';
-      document.documentElement.dataset.motion = paused ? 'paused' : 'running';
-      pause.textContent = paused ? 'Play motion' : 'Pause motion';
-    });
-    const track = el('div', { class: 'track' }, list(false), list(true));
-    track.style.animationDuration = `${Math.max(30, installed.length * repeat * 4)}s`;
-    return el('div', { class: 'lockfile', translate: 'no' }, el('div', { class: 'marquee' }, track), pause);
-  }
-
   const isMet = (skill) => (skill.sessionsThisWeek || 0) >= (skill.weeklyTarget || 1);
 
   function header() {
@@ -723,7 +682,6 @@
           el('p', { class: 'who-name' }, data.nickname ? `${data.nickname}'s character sheet` : 'Character sheet'),
           el('p', { class: 'mono muted' }, '$ find-human-skills --status')),
         el('div', { class: 'tools' }, shareStatus, themeToggle(), share)),
-      ...[lockfile()].filter(Boolean),
       el('div', { class: 'hero' },
         el('div', { class: 'card level' },
           el('div', { class: 'level-top' },
