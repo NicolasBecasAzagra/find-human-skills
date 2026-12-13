@@ -59,7 +59,7 @@ Run `status` first, then:
 
 ## 1. Interview
 
-Follow [references/interview.md](references/interview.md). Short and conversational, a few questions at a time. `quick` mode asks only the required ones. Save with `profile`.
+Follow [references/interview.md](references/interview.md). Eight short rounds of tap-to-select questions (use `AskUserQuestion` when you have it), so the user barely types. Be thorough: the profile is what makes the picks good. `quick` mode asks only the essentials. Save with `profile`.
 
 ## 2. Recommend
 

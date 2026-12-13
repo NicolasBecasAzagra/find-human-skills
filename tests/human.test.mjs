@@ -52,6 +52,29 @@ test('profile requires the essentials and rejects unknown fields', () => {
   assert.throws(() => cli('profile', { ...PROFILE, address: '1 Main St' }), /unknown field/);
 });
 
+test('every interview round fits the selection tool limits and the profile schema', () => {
+  const doc = readFileSync(new URL('../skills/find-human-skills/references/interview.md', import.meta.url), 'utf8');
+  const rounds = [...doc.matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => JSON.parse(match[1]).questions);
+  assert.equal(rounds.length, 8);
+  for (const questions of rounds) {
+    assert.ok(questions.length <= 4);
+    for (const { header, options, multiSelect } of questions) {
+      assert.ok(header.length <= 12, header);
+      assert.ok(options.length >= 2 && options.length <= 4, header);
+      assert.equal(typeof multiSelect, 'boolean');
+    }
+  }
+  const fields = [...doc.matchAll(/^Saves: (.*)$/gm)].flatMap((match) => [...match[1].matchAll(/`(\w+)`/g)].map((m) => m[1]));
+  const source = readFileSync(new URL('../skills/find-human-skills/scripts/lib/validate.mjs', import.meta.url), 'utf8');
+  for (const field of fields) assert.ok(source.includes(`'${field}'`), field);
+});
+
+test('profile keeps the detailed answers', () => {
+  const detail = { blockers: ['Going alone'], structure: 'Fixed weekly class', dream: 'sail' };
+  assert.deepEqual(parsed('profile', { ...PROFILE, ...detail }).saved.blockers, ['Going alone']);
+  assert.equal(parsed('status').profile.dream, 'sail');
+});
+
 test('a place without a checked source is rejected', () => {
   cli('profile', PROFILE);
   assert.throws(() => cli('add', { ...POTTERY, sourceUrl: undefined }), /sourceUrl/);

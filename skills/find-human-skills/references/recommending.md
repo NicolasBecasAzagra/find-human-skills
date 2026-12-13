@@ -10,6 +10,21 @@ Before searching, write down (for yourself and, briefly, for the user):
 
 One activity that covers two areas beats two activities.
 
+Use the whole profile, not only the goals:
+
+| If the profile says | Then |
+|---|---|
+| Blocker "Going alone" | Prefer beginner groups that welcome solo newcomers |
+| Blocker "I give up after a while" | Short commitments, visible progress, someone expecting them |
+| Low energy or "Almost none" | Weekends, or calm activities close to home |
+| `freeSlots` | Never propose something outside them |
+| `structure` fixed or flexible | Match class versus drop-in |
+| `tried` | Do not repeat it unless the format is clearly different |
+| Just arrived | Weight people and recurring groups higher |
+| `ageBand` under 18 | This overrides every row: only options whose page shows an age policy that admits them, with a parent or guardian as [safety.md](safety.md) requires |
+
+In each explanation, name the two or three answers that led to the pick.
+
 ## 2. Search
 
 Search in the local language and in the user's language. Go past the first page of ads and aggregators: the best options rarely buy search placement.

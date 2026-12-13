@@ -43,8 +43,8 @@ Type `/find-human-skills` (as a plugin: `/find-human-skills:find-human-skills`),
 
 | Say | What happens |
 |---|---|
-| "find my human skills" | Interview, then three picks and one side quest |
-| "quick" | Five questions only |
+| "find my human skills" | Tap-to-select interview, then three picks and one side quest |
+| "quick" | A short version of the interview |
 | "I went climbing today" | Logged, XP and streak updated |
 | "check in" | Finds what is stuck and swaps it |
 | "show my dashboard" | Opens your dashboard |
