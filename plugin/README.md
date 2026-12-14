@@ -20,6 +20,7 @@ Run `/find-human-skills:find-human-skills`, or ask for something to do. Then say
 - Everything is stored in `~/.find-human-skills` on your computer. The scripts make no network requests and send no telemetry.
 - Your agent searches the web using your city and activity names.
 - "forget me" deletes your data.
+- On first run it asks whether you want to star the repository. Only if you say yes, your agent does it with your own `gh` login.
 
 This is not therapy or medical advice. Under 18s get extra safety rules.
 

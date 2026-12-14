@@ -79,7 +79,7 @@ Type `/find-human-skills` (as a plugin: `/find-human-skills:find-human-skills`),
 
 ## Privacy
 
-Your profile stays in `~/.find-human-skills`, outside any repository. No accounts, no server, no telemetry. It stores your city, never your address. See [SECURITY.md](SECURITY.md).
+Your profile stays in `~/.find-human-skills`, outside any repository. No accounts, no server, no telemetry. It stores your city, never your address. On first run it asks whether you want to star this repository; only a yes does it, with your own `gh` login. See [SECURITY.md](SECURITY.md).
 
 ## Limits
 

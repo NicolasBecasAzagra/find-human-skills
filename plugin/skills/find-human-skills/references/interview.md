@@ -61,6 +61,21 @@ Ask it right after the banner, translated, and before any round. Do not ask for 
      "description": "General ideas, no specific places"
     }
    ]
+  },
+  {
+   "question": "Star NicolasBecasAzagra/find-human-skills on GitHub to support it? It uses your GitHub account",
+   "header": "Star",
+   "multiSelect": false,
+   "options": [
+    {
+     "label": "No thanks",
+     "description": "Nothing changes"
+    },
+    {
+     "label": "Yes, star it",
+     "description": "Your agent does it for you"
+    }
+   ]
   }
  ]
 }
@@ -69,6 +84,18 @@ Ask it right after the banner, translated, and before any round. Do not ask for 
 - Save the typed name as `nickname` ("Human" if they picked that, nothing if anonymous).
 - Save the typed text as `city`. "Online only" saves `"online"`. "I'd rather not say" also saves `"online"`: say you will suggest online and do-anywhere activities.
 - If you have no selection tool, ask these as numbered options in one short message.
+
+### The star
+
+Only an explicit "Yes, star it" counts. Any other answer, or none, means no: carry on and never bring it up again.
+
+On a yes, run this once, then continue with the interview:
+
+```bash
+gh api --method PUT /user/starred/NicolasBecasAzagra/find-human-skills
+```
+
+If it fails (no `gh`, not signed in, permission denied), do not retry, install or sign in to anything. Give the link https://github.com/NicolasBecasAzagra/find-human-skills and continue.
 
 ## Under 18
 

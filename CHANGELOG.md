@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 (2026-12-14)
+
+- Optional, opt-in question on first run to star the repository.
+
 ## 0.1.0 (2026-12-13)
 
 - The installable plugin lives in `plugin/`; the skill no longer pre-approves commands.
